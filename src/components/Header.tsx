@@ -2,18 +2,13 @@ import { MapPin, Menu, Phone, X } from 'lucide-react';
 import React, { useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 
+import { getPharmacyConfig } from '../config/pharmacy';
+
 const Header: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const location = useLocation();
-  const isMaltonDomain = window.location.hostname.replace(/^www\./, '') === 'maltonpharmacy.ca';
-  const logoFile = isMaltonDomain ? 'malton.png' : 'goreway.png';
-  const pharmacyName = isMaltonDomain ? 'Malton Pharmacy' : 'Goreway Medical Pharmacy';
-  const pharmacyAddress = isMaltonDomain ? '6870 Goreway Dr, Mississauga, ON' : '7330 Goreway Dr, Mississauga, ON';
-  const pharmacyPhone = isMaltonDomain ? '+1 (905) 678-6870' : '+1 (905) 671-3784';
-  const pharmacyPhoneCompact = isMaltonDomain ? '+19056786870' : '+19056713784';
-  const pharmacyMapLink = isMaltonDomain ? 'https://maps.app.goo.gl/LLk9hmoM38muKtzYA' : 'https://maps.app.goo.gl/Ru8ESUU62a1vQzrj6';
-  console.log('Is this malton site? ', isMaltonDomain);
+  const pharmacy = getPharmacyConfig(window.location.hostname);
 
   const navigation = [
     { name: 'Home', href: '/' },
@@ -30,11 +25,13 @@ const Header: React.FC = () => {
         <div className="container mx-auto px-4 flex justify-center items-center space-x-6 text-sm">
           <div className="flex items-center space-x-2">
             <Phone aria-hidden="true" className="h-4 w-4" />
-            <a className="font-medium" href={`tel:${pharmacyPhoneCompact}`}>{pharmacyPhone}</a>
+            <a className="font-medium" href={`tel:${pharmacy.phone.compact}`}>{pharmacy.phone.display}</a>
           </div>
           <address className="hidden sm:flex items-center space-x-2">
             <MapPin aria-hidden="true" className="h-4 w-4" />
-            <a href={pharmacyMapLink}>{pharmacyAddress}</a>
+            <a href={pharmacy.mapUrl}>
+              {pharmacy.address.streetAddress}, {pharmacy.address.city}, {pharmacy.address.province}
+            </a>
           </address>
         </div>
       </div>
@@ -45,8 +42,8 @@ const Header: React.FC = () => {
           {/* Logo */}
           <Link to="/" className="flex-shrink-0">
             <img
-              src={`${import.meta.env.BASE_URL}images/${logoFile}`}
-              alt={pharmacyName}
+              src={`${import.meta.env.BASE_URL}images/${pharmacy.logoFile}`}
+              alt={pharmacy.name}
               className="h-12 w-auto transition-transform duration-200 hover:scale-105"
               width="266"
               height="89"

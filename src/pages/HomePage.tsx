@@ -2,7 +2,11 @@ import { ChevronRight, Clock, Heart, Pill, Shield, Star, Users } from 'lucide-re
 import React from 'react';
 import { Link } from 'react-router-dom';
 
+import { getPharmacyConfig } from '../config/pharmacy';
+
 const HomePage: React.FC = () => {
+  const pharmacy = getPharmacyConfig(window.location.hostname);
+
   const features = [
     {
       icon: <Pill className="h-8 w-8 text-orange-500" />,
@@ -126,7 +130,7 @@ const HomePage: React.FC = () => {
         <div className="container mx-auto px-4">
           <div className="text-center mb-16">
             <h2 className="text-4xl font-bold text-gray-900 mb-4">
-              Why Choose Goreway Medical Pharmacy?
+              Why Choose {pharmacy.name}?
             </h2>
             <p className="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
               We combine professional expertise with personalized care to provide exceptional pharmacy services that put your health and well-being first.
@@ -159,7 +163,7 @@ const HomePage: React.FC = () => {
               Ready to Experience Better Pharmacy Care?
             </h2>
             <p className="text-xl mb-8 opacity-90">
-              Join thousands of satisfied patients who trust Goreway Medical Pharmacy for their healthcare needs. Schedule your medication pickup today or visit us to learn more about our comprehensive services.
+              Join thousands of satisfied patients who trust {pharmacy.name} for their healthcare needs. Schedule your medication pickup today or visit us to learn more about our comprehensive services.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link

@@ -1,7 +1,11 @@
 import { Award, Clock, FileText, Heart, Home, Pill, Shield, Stethoscope, UserGroup, Users } from 'lucide-react';
 import React from 'react';
 
+import { getPharmacyConfig } from '../config/pharmacy';
+
 const ServicesPage: React.FC = () => {
+  const pharmacy = getPharmacyConfig(window.location.hostname);
+
   const services = [
     {
       icon: <Pill className="h-8 w-8 text-orange-500" />,
@@ -59,8 +63,8 @@ const ServicesPage: React.FC = () => {
       description: "Training and support for proper medication administration techniques, including injection training and inhaler technique optimization."
     },
     {
-      title: "COVID-19 Services",
-      description: "Ongoing support for COVID-19 related healthcare needs, including consultation on treatments and health management during recovery."
+      title: "Vaccination Services",
+      description: "We offer a range of vaccinations, including COVID-19 shots, flu shots, and other available vaccines. Contact our pharmacy team to ask about availability and eligibility."
     }
   ];
 
@@ -126,7 +130,7 @@ const ServicesPage: React.FC = () => {
         {/* Why Choose Us */}
         <section className="bg-gradient-to-r from-blue-600 to-blue-700 rounded-2xl p-12 text-white mb-20">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold mb-4">Why Choose Goreway Medical Pharmacy?</h2>
+            <h2 className="text-3xl font-bold mb-4">Why Choose {pharmacy.name}?</h2>
             <p className="text-xl opacity-90 max-w-3xl mx-auto">
               Our commitment to excellence and patient-centered care sets us apart in the community.
             </p>

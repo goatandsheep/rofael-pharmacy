@@ -1,6 +1,8 @@
 import { AlertCircle, CheckCircle, Clock, Send } from 'lucide-react';
 import React, { useRef, useState } from 'react';
 
+import { getPharmacyConfig } from '../config/pharmacy';
+
 interface FormData {
   firstName: string;
   lastName: string;
@@ -12,6 +14,7 @@ interface FormData {
 }
 
 const PickupFormPage: React.FC = () => {
+  const pharmacy = getPharmacyConfig(window.location.hostname);
   const [formData, setFormData] = useState<FormData>({
     firstName: '',
     lastName: '',
@@ -111,7 +114,7 @@ const PickupFormPage: React.FC = () => {
           ...formData,
           phoneNumber: `+1${formData.phoneNumber}`, // Add +1 prefix for submission
           timestamp: new Date().toISOString(),
-          source: 'Goreway Medical Pharmacy Website'
+          source: `${pharmacy.name} Website`
         }),
       });
 
@@ -169,7 +172,7 @@ const PickupFormPage: React.FC = () => {
               <AlertCircle className="h-8 w-8 text-red-600 flex-shrink-0" />
               <div>
                 <p className="text-lg font-semibold text-red-800">Submission Failed</p>
-                <p className="text-red-700">There was an error submitting your form. Please try again or call us directly at +1 (905) 671-3784.</p>
+                <p className="text-red-700">There was an error submitting your form. Please try again or call us directly at {pharmacy.phone.display}.</p>
               </div>
             </div>
           )}
@@ -372,7 +375,7 @@ const PickupFormPage: React.FC = () => {
                   <ul className="text-blue-700 text-sm space-y-1">
                     <li>• We'll contact you within 1 business day to confirm your pickup time</li>
                     <li>• Please bring a valid photo ID when picking up your medication</li>
-                    <li>• For urgent requests, please call us directly at +1 (905) 671-3784</li>
+                    <li>• For urgent requests, please call us directly at {pharmacy.phone.display}</li>
                     <li>• Pickup times are subject to our operating hours</li>
                   </ul>
                 </div>
