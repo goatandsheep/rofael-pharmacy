@@ -4,7 +4,7 @@ import { useLocation } from 'react-router-dom';
 
 const SEOHead: React.FC = () => {
   const location = useLocation();
-  
+
   const getPageMeta = () => {
     switch (location.pathname) {
       case '/':

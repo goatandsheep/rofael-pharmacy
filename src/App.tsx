@@ -1,10 +1,10 @@
-import React from 'react';
-import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { BrowserRouter as Router, Route,Routes } from 'react-router-dom';
+
 import Layout from './components/Layout';
 import HomePage from './pages/HomePage';
 import LocationPage from './pages/LocationPage';
-import ServicesPage from './pages/ServicesPage';
 import PickupFormPage from './pages/PickupFormPage';
+import ServicesPage from './pages/ServicesPage';
 
 function App() {
   return (

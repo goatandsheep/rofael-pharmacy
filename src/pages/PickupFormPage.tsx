@@ -1,5 +1,5 @@
+import { AlertCircle, CheckCircle, Clock, Send } from 'lucide-react';
 import React, { useState } from 'react';
-import { Send, CheckCircle, AlertCircle, Clock } from 'lucide-react';
 
 interface FormData {
   firstName: string;
@@ -63,7 +63,8 @@ const PickupFormPage: React.FC = () => {
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
-    
+    console.log('value', value)
+
     // Special handling for phone number - only allow digits and limit to 10
     if (name === 'phoneNumber') {
       const digitsOnly = value.replace(/\D/g, '');
@@ -74,7 +75,7 @@ const PickupFormPage: React.FC = () => {
     }
 
     setFormData(prev => ({ ...prev, [name]: value }));
-    
+
     // Clear error when user starts typing
     if (errors[name as keyof FormData]) {
       setErrors(prev => ({ ...prev, [name]: undefined }));
@@ -83,7 +84,7 @@ const PickupFormPage: React.FC = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!validateForm()) {
       return;
     }
@@ -170,7 +171,7 @@ const PickupFormPage: React.FC = () => {
               {/* Personal Information */}
               <div className="space-y-6">
                 <h2 className="text-2xl font-bold text-gray-900 mb-6">Personal Information</h2>
-                
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                   <div>
                     <label htmlFor="firstName" className="block text-sm font-medium text-gray-700 mb-2">
@@ -183,9 +184,8 @@ const PickupFormPage: React.FC = () => {
                       value={formData.firstName}
                       onChange={handleInputChange}
                       placeholder="Enter your first name"
-                      className={`w-full px-4 py-3 border-2 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors duration-200 ${
-                        errors.firstName ? 'border-red-500' : 'border-gray-300'
-                      }`}
+                      className={`w-full px-4 py-3 border-2 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors duration-200 ${errors.firstName ? 'border-red-500' : 'border-gray-300'
+                        }`}
                     />
                     {errors.firstName && (
                       <p className="mt-1 text-sm text-red-600">{errors.firstName}</p>
@@ -203,9 +203,8 @@ const PickupFormPage: React.FC = () => {
                       value={formData.lastName}
                       onChange={handleInputChange}
                       placeholder="Enter your last name"
-                      className={`w-full px-4 py-3 border-2 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors duration-200 ${
-                        errors.lastName ? 'border-red-500' : 'border-gray-300'
-                      }`}
+                      className={`w-full px-4 py-3 border-2 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors duration-200 ${errors.lastName ? 'border-red-500' : 'border-gray-300'
+                        }`}
                     />
                     {errors.lastName && (
                       <p className="mt-1 text-sm text-red-600">{errors.lastName}</p>
@@ -228,9 +227,8 @@ const PickupFormPage: React.FC = () => {
                       value={formData.phoneNumber}
                       onChange={handleInputChange}
                       placeholder="Enter your phone number"
-                      className={`w-full pl-12 pr-4 py-3 border-2 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors duration-200 ${
-                        errors.phoneNumber ? 'border-red-500' : 'border-gray-300'
-                      }`}
+                      className={`w-full pl-12 pr-4 py-3 border-2 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors duration-200 ${errors.phoneNumber ? 'border-red-500' : 'border-gray-300'
+                        }`}
                     />
                   </div>
                   {errors.phoneNumber && (
@@ -249,9 +247,8 @@ const PickupFormPage: React.FC = () => {
                     value={formData.email}
                     onChange={handleInputChange}
                     placeholder="Enter your email address"
-                    className={`w-full px-4 py-3 border-2 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors duration-200 ${
-                      errors.email ? 'border-red-500' : 'border-gray-300'
-                    }`}
+                    className={`w-full px-4 py-3 border-2 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors duration-200 ${errors.email ? 'border-red-500' : 'border-gray-300'
+                      }`}
                   />
                   {errors.email && (
                     <p className="mt-1 text-sm text-red-600">{errors.email}</p>
@@ -262,7 +259,7 @@ const PickupFormPage: React.FC = () => {
               {/* Prescription Information */}
               <div className="space-y-6 pt-6 border-t border-gray-200">
                 <h2 className="text-2xl font-bold text-gray-900 mb-6">Prescription Information</h2>
-                
+
                 <div>
                   <label htmlFor="rxNumber" className="block text-sm font-medium text-gray-700 mb-2">
                     Prescription RX Number *
@@ -274,9 +271,8 @@ const PickupFormPage: React.FC = () => {
                     value={formData.rxNumber}
                     onChange={handleInputChange}
                     placeholder="Enter the RX number shown on your prescription"
-                    className={`w-full px-4 py-3 border-2 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors duration-200 ${
-                      errors.rxNumber ? 'border-red-500' : 'border-gray-300'
-                    }`}
+                    className={`w-full px-4 py-3 border-2 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors duration-200 ${errors.rxNumber ? 'border-red-500' : 'border-gray-300'
+                      }`}
                   />
                   {errors.rxNumber && (
                     <p className="mt-1 text-sm text-red-600">{errors.rxNumber}</p>
@@ -294,9 +290,8 @@ const PickupFormPage: React.FC = () => {
                     value={formData.pickupTime}
                     onChange={handleInputChange}
                     placeholder="Enter your preferred pickup time (e.g., Today at 2 PM, Tomorrow morning)"
-                    className={`w-full px-4 py-3 border-2 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors duration-200 ${
-                      errors.pickupTime ? 'border-red-500' : 'border-gray-300'
-                    }`}
+                    className={`w-full px-4 py-3 border-2 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors duration-200 ${errors.pickupTime ? 'border-red-500' : 'border-gray-300'
+                      }`}
                   />
                   {errors.pickupTime && (
                     <p className="mt-1 text-sm text-red-600">{errors.pickupTime}</p>
@@ -348,7 +343,7 @@ const PickupFormPage: React.FC = () => {
                 <div>
                   <h3 className="font-semibold text-blue-800 mb-2">Important Information</h3>
                   <ul className="text-blue-700 text-sm space-y-1">
-                    <li>• We'll contact you within 2 hours to confirm your pickup time</li>
+                    <li>• We'll contact you within 1 business day to confirm your pickup time</li>
                     <li>• Please bring a valid photo ID when picking up your medication</li>
                     <li>• For urgent requests, please call us directly at +1 (905) 671-3784</li>
                     <li>• Pickup times are subject to our operating hours</li>

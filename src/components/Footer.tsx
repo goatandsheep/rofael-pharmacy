@@ -1,5 +1,5 @@
+import { Heart, MapPin, Phone } from 'lucide-react';
 import React from 'react';
-import { Phone, MapPin, Clock, Heart } from 'lucide-react';
 
 const Footer: React.FC = () => {
   const isMaltonDomain = window.location.hostname.replace(/^www\./, '') === 'maltonpharmacy.ca';
@@ -8,6 +8,7 @@ const Footer: React.FC = () => {
   const pharmacyPhone = isMaltonDomain ? '+1 (905) 678-6870' : '+1 (905) 671-3784';
   const pharmacyPhoneCompact = isMaltonDomain ? '+19056786870' : '+19056713784';
   const pharmacyMapLink = isMaltonDomain ? 'https://maps.app.goo.gl/LLk9hmoM38muKtzYA' : 'https://maps.app.goo.gl/Ru8ESUU62a1vQzrj6';
+  const pharmacyReviewLink = isMaltonDomain ? 'https://search.google.com/local/writereview?placeid=ChIJGbPZIOg7K4gRl6pgMbWK_BY' : 'https://search.google.com/local/writereview?placeid=ChIJKyPTufI7K4gReCF-aHc_3F0';
   const currentYear = new Date().getFullYear();
 
   const regularHoursMalton = [
@@ -73,9 +74,9 @@ const Footer: React.FC = () => {
           <div>
             <h3 className="text-xl font-bold mb-6 text-orange-400">Quick Links</h3>
             <div className="space-y-3">
-              <a href="/location" className="block text-gray-300 hover:text-orange-400 transition-colors duration-200">
+              {/* <a href="/location" className="block text-gray-300 hover:text-orange-400 transition-colors duration-200">
                 Location & Hours
-              </a>
+              </a> */}
               <a href="/services" className="block text-gray-300 hover:text-orange-400 transition-colors duration-200">
                 Our Services
               </a>
@@ -84,6 +85,9 @@ const Footer: React.FC = () => {
               </a>
               <a href={pharmacyMapLink} target="_blank" rel="noopener noreferrer" className="block text-gray-300 hover:text-orange-400 transition-colors duration-200">
                 Get Directions
+              </a>
+              <a href={pharmacyReviewLink} target="_blank" rel="noopener noreferrer" className="block text-gray-300 hover:text-orange-400 transition-colors duration-200">
+                Leave a review
               </a>
             </div>
           </div>
@@ -105,18 +109,17 @@ const Footer: React.FC = () => {
               >
                 ClockOut Automations
               </a>
+              <span>and</span>
+              <a
+                href="https://meta.communote.net"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-orange-400 hover:text-orange-300 transition-colors duration-200 font-medium"
+              >
+                Communote Inc.
+              </a>
             </p>
           </div>
-          <p className="text-xs text-gray-500">
-            chat bot icon by{' '}
-            <a
-              target="_blank"
-              href="https://icons8.com"
-              className="text-orange-400 hover:text-orange-300 transition-colors duration-200"
-            >
-              Icons8
-            </a>
-          </p>
         </div>
       </div>
     </footer>

@@ -1,6 +1,6 @@
+import { MapPin, Menu, Phone, X } from 'lucide-react';
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Menu, X, Phone, MapPin } from 'lucide-react';
 
 const Header: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -59,8 +59,8 @@ const Header: React.FC = () => {
                 key={item.name}
                 to={item.href}
                 className={`text-gray-700 hover:text-orange-500 font-medium transition-colors duration-200 relative ${isActive(item.href)
-                    ? 'text-orange-500 after:absolute after:bottom-0 after:left-0 after:w-full after:h-0.5 after:bg-orange-500'
-                    : ''
+                  ? 'text-orange-500 after:absolute after:bottom-0 after:left-0 after:w-full after:h-0.5 after:bg-orange-500'
+                  : ''
                   }`}
               >
                 {item.name}

@@ -1,6 +1,6 @@
+import { ChevronRight, Clock, Heart, Pill, Shield, Star, Users } from 'lucide-react';
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Clock, Shield, Users, Pill, ChevronRight, Star, Award, Heart } from 'lucide-react';
 
 const HomePage: React.FC = () => {
   const features = [
@@ -51,7 +51,7 @@ const HomePage: React.FC = () => {
                   Providing exceptional pharmaceutical care and personalized health solutions to the Mississauga community with compassion and expertise.
                 </p>
               </div>
-              
+
               <div className="flex flex-col sm:flex-row gap-4">
                 <Link
                   to="/pickup-form"
@@ -88,7 +88,7 @@ const HomePage: React.FC = () => {
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
               </div>
-              
+
               {/* Floating elements */}
               {/* <div className="absolute -top-4 -right-4 bg-white rounded-full p-4 shadow-lg">
                 <Award className="h-8 w-8 text-orange-500" />

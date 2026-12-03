@@ -1,5 +1,5 @@
+import { Award, Clock, FileText, Heart, Home, Pill, Shield, Stethoscope, UserGroup, Users } from 'lucide-react';
 import React from 'react';
-import { Pill, Heart, Users, Shield, Clock, Award, FileText, Home, Stethoscope, Download } from 'lucide-react';
 
 const ServicesPage: React.FC = () => {
   const services = [
@@ -72,7 +72,7 @@ const ServicesPage: React.FC = () => {
           <div className="text-center">
             <h1 className="text-4xl lg:text-5xl font-bold mb-6">Our Pharmacy Services</h1>
             <p className="text-xl opacity-90 max-w-3xl mx-auto leading-relaxed">
-              Comprehensive pharmaceutical care tailored to your unique health needs. We combine professional expertise 
+              Comprehensive pharmaceutical care tailored to your unique health needs. We combine professional expertise
               with personalized attention to deliver exceptional healthcare services to our community.
             </p>
           </div>
@@ -165,34 +165,34 @@ const ServicesPage: React.FC = () => {
             <h2 className="text-3xl font-bold text-gray-900 mb-8 text-center">
               IMPORTANT RESOURCES FOR SENIORS
             </h2>
-            
+
             <div className="space-y-6 text-lg text-gray-700 leading-relaxed">
               <p>
-                Once you turn 65, you automatically qualify to have your eligible prescription drug costs covered 
-                through the Ontario Drug Benefit (ODB) program. Your ODB coverage starts on the first day of the 
+                Once you turn 65, you automatically qualify to have your eligible prescription drug costs covered
+                through the Ontario Drug Benefit (ODB) program. Your ODB coverage starts on the first day of the
                 month after your 65th birthday, if you live in Ontario and have a valid Health Card.
               </p>
-              
+
               <div className="flex justify-center my-8">
                 <a
-                  href="https://thpharmacy.com/wp-content/uploads/2015/05/Co-Payment-Application-For-Seniors-Form-1.pdf"
+                  href="https://forms.ontariodrugbenefit.ca/portal/EFormUpdate.aspx?usid=49d4acd0-e66d-4b67-87e4-920902e98c42&eFormId=600a8fe9-059f-4688-a358-3e9af217b5bc&DomainID=e98ae7fc-3a6c-42aa-8845-b6b165a4dd9c"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="group bg-red-600 hover:bg-red-700 text-white p-6 rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-xl flex items-center space-x-4"
                 >
-                  <Download className="h-12 w-12" />
+                  <UserGroup className="h-12 w-12" />
                   <div className="text-left">
-                    <div className="text-xl font-bold">Download PDF Form</div>
+                    <div className="text-xl font-bold">Ontario Drug Benefit</div>
                     <div className="text-red-100">Co-Payment Application</div>
                   </div>
                 </a>
               </div>
-              
+
               <p className="font-semibold text-gray-900">
-                Print and fill out the Co-Payment Application for Seniors.
+                Fill out the Co-Payment Application for Seniors.
               </p>
             </div>
-            
+
             <div className="mt-8 p-6 bg-green-50 rounded-lg border border-green-200">
               <p className="text-green-800 font-medium">
                 <strong>Need Help?</strong> Our pharmacy team is here to assist you with ODB applications and answer any questions about senior drug benefits.

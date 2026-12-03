@@ -1,5 +1,5 @@
+import { Calendar, Clock, ExternalLink, MapPin, Phone } from 'lucide-react';
 import React from 'react';
-import { MapPin, Clock, Phone, Calendar, ExternalLink } from 'lucide-react';
 
 const LocationPage: React.FC = () => {
   const isMaltonDomain = window.location.hostname.replace(/^www\./, '') === 'maltonpharmacy.ca';
@@ -38,6 +38,7 @@ const LocationPage: React.FC = () => {
     { holiday: 'Christmas Day', date: 'Thursday, December 25, 2025', hours: '10:00 AM - 3:00 PM' },
     { holiday: 'Boxing Day', date: 'Friday, December 26, 2025', hours: '10:00 AM - 3:00 PM' },
   ];
+  // TODO: fetch holiday hours from Google Maps
 
   return (
     <div className="min-h-screen bg-gray-50">
