@@ -1,5 +1,5 @@
 import { AlertCircle, CheckCircle, Clock, Send } from 'lucide-react';
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 
 interface FormData {
   firstName: string;
@@ -25,8 +25,9 @@ const PickupFormPage: React.FC = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
   const [errors, setErrors] = useState<Partial<FormData>>({});
+  const formRef = useRef<HTMLFormElement>(null);
 
-  const validateForm = (): boolean => {
+  const validateForm = (): keyof FormData | undefined => {
     const newErrors: Partial<FormData> = {};
 
     if (!formData.firstName.trim()) {
@@ -58,7 +59,8 @@ const PickupFormPage: React.FC = () => {
     }
 
     setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
+    return (['firstName', 'lastName', 'phoneNumber', 'email', 'rxNumber', 'pickupTime'] as const)
+      .find((field) => Boolean(newErrors[field]));
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -70,6 +72,9 @@ const PickupFormPage: React.FC = () => {
       const digitsOnly = value.replace(/\D/g, '');
       if (digitsOnly.length <= 10) {
         setFormData(prev => ({ ...prev, [name]: digitsOnly }));
+        if (errors.phoneNumber) {
+          setErrors(prev => ({ ...prev, phoneNumber: undefined }));
+        }
       }
       return;
     }
@@ -85,7 +90,11 @@ const PickupFormPage: React.FC = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!validateForm()) {
+    const firstInvalidField = validateForm();
+    if (firstInvalidField) {
+      requestAnimationFrame(() => {
+        formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+      });
       return;
     }
 
@@ -146,20 +155,20 @@ const PickupFormPage: React.FC = () => {
         <div className="max-w-2xl mx-auto">
           {/* Status Messages */}
           {submitStatus === 'success' && (
-            <div className="mb-8 p-6 bg-green-50 border border-green-200 rounded-xl flex items-center space-x-4">
+            <div role="status" aria-live="polite" aria-atomic="true" className="mb-8 p-6 bg-green-50 border border-green-200 rounded-xl flex items-center space-x-4">
               <CheckCircle className="h-8 w-8 text-green-600 flex-shrink-0" />
               <div>
-                <h3 className="text-lg font-semibold text-green-800">Form Submitted Successfully!</h3>
+                <p className="text-lg font-semibold text-green-800">Form Submitted Successfully!</p>
                 <p className="text-green-700">We've received your medication pickup request. We'll contact you shortly to confirm your pickup time.</p>
               </div>
             </div>
           )}
 
           {submitStatus === 'error' && (
-            <div className="mb-8 p-6 bg-red-50 border border-red-200 rounded-xl flex items-center space-x-4">
+            <div role="alert" className="mb-8 p-6 bg-red-50 border border-red-200 rounded-xl flex items-center space-x-4">
               <AlertCircle className="h-8 w-8 text-red-600 flex-shrink-0" />
               <div>
-                <h3 className="text-lg font-semibold text-red-800">Submission Failed</h3>
+                <p className="text-lg font-semibold text-red-800">Submission Failed</p>
                 <p className="text-red-700">There was an error submitting your form. Please try again or call us directly at +1 (905) 671-3784.</p>
               </div>
             </div>
@@ -167,7 +176,7 @@ const PickupFormPage: React.FC = () => {
 
           {/* Form Card */}
           <div className="bg-white rounded-2xl shadow-xl p-8">
-            <form onSubmit={handleSubmit} className="space-y-6">
+            <form ref={formRef} noValidate onSubmit={handleSubmit} aria-busy={isSubmitting} className="space-y-6">
               {/* Personal Information */}
               <div className="space-y-6">
                 <h2 className="text-2xl font-bold text-gray-900 mb-6">Personal Information</h2>
@@ -181,6 +190,9 @@ const PickupFormPage: React.FC = () => {
                       type="text"
                       id="firstName"
                       name="firstName"
+                      required
+                      aria-invalid={Boolean(errors.firstName)}
+                      aria-describedby={errors.firstName ? 'firstName-error' : undefined}
                       value={formData.firstName}
                       onChange={handleInputChange}
                       placeholder="Enter your first name"
@@ -188,7 +200,7 @@ const PickupFormPage: React.FC = () => {
                         }`}
                     />
                     {errors.firstName && (
-                      <p className="mt-1 text-sm text-red-600">{errors.firstName}</p>
+                      <p id="firstName-error" className="mt-1 text-sm text-red-600">{errors.firstName}</p>
                     )}
                   </div>
 
@@ -200,6 +212,9 @@ const PickupFormPage: React.FC = () => {
                       type="text"
                       id="lastName"
                       name="lastName"
+                      required
+                      aria-invalid={Boolean(errors.lastName)}
+                      aria-describedby={errors.lastName ? 'lastName-error' : undefined}
                       value={formData.lastName}
                       onChange={handleInputChange}
                       placeholder="Enter your last name"
@@ -207,7 +222,7 @@ const PickupFormPage: React.FC = () => {
                         }`}
                     />
                     {errors.lastName && (
-                      <p className="mt-1 text-sm text-red-600">{errors.lastName}</p>
+                      <p id="lastName-error" className="mt-1 text-sm text-red-600">{errors.lastName}</p>
                     )}
                   </div>
                 </div>
@@ -224,6 +239,9 @@ const PickupFormPage: React.FC = () => {
                       type="tel"
                       id="phoneNumber"
                       name="phoneNumber"
+                      required
+                      aria-invalid={Boolean(errors.phoneNumber)}
+                      aria-describedby={errors.phoneNumber ? 'phoneNumber-error' : undefined}
                       value={formData.phoneNumber}
                       onChange={handleInputChange}
                       placeholder="Enter your phone number"
@@ -232,7 +250,7 @@ const PickupFormPage: React.FC = () => {
                     />
                   </div>
                   {errors.phoneNumber && (
-                    <p className="mt-1 text-sm text-red-600">{errors.phoneNumber}</p>
+                    <p id="phoneNumber-error" className="mt-1 text-sm text-red-600">{errors.phoneNumber}</p>
                   )}
                 </div>
 
@@ -244,6 +262,9 @@ const PickupFormPage: React.FC = () => {
                     type="email"
                     id="email"
                     name="email"
+                    required
+                    aria-invalid={Boolean(errors.email)}
+                    aria-describedby={errors.email ? 'email-error' : undefined}
                     value={formData.email}
                     onChange={handleInputChange}
                     placeholder="Enter your email address"
@@ -251,7 +272,7 @@ const PickupFormPage: React.FC = () => {
                       }`}
                   />
                   {errors.email && (
-                    <p className="mt-1 text-sm text-red-600">{errors.email}</p>
+                    <p id="email-error" className="mt-1 text-sm text-red-600">{errors.email}</p>
                   )}
                 </div>
               </div>
@@ -268,6 +289,9 @@ const PickupFormPage: React.FC = () => {
                     type="text"
                     id="rxNumber"
                     name="rxNumber"
+                    required
+                    aria-invalid={Boolean(errors.rxNumber)}
+                    aria-describedby={errors.rxNumber ? 'rxNumber-error' : undefined}
                     value={formData.rxNumber}
                     onChange={handleInputChange}
                     placeholder="Enter the RX number shown on your prescription"
@@ -275,7 +299,7 @@ const PickupFormPage: React.FC = () => {
                       }`}
                   />
                   {errors.rxNumber && (
-                    <p className="mt-1 text-sm text-red-600">{errors.rxNumber}</p>
+                    <p id="rxNumber-error" className="mt-1 text-sm text-red-600">{errors.rxNumber}</p>
                   )}
                 </div>
 
@@ -287,6 +311,9 @@ const PickupFormPage: React.FC = () => {
                     type="text"
                     id="pickupTime"
                     name="pickupTime"
+                    required
+                    aria-invalid={Boolean(errors.pickupTime)}
+                    aria-describedby={errors.pickupTime ? 'pickupTime-error' : undefined}
                     value={formData.pickupTime}
                     onChange={handleInputChange}
                     placeholder="Enter your preferred pickup time (e.g., Today at 2 PM, Tomorrow morning)"
@@ -294,7 +321,7 @@ const PickupFormPage: React.FC = () => {
                       }`}
                   />
                   {errors.pickupTime && (
-                    <p className="mt-1 text-sm text-red-600">{errors.pickupTime}</p>
+                    <p id="pickupTime-error" className="mt-1 text-sm text-red-600">{errors.pickupTime}</p>
                   )}
                 </div>
 
@@ -341,7 +368,7 @@ const PickupFormPage: React.FC = () => {
               <div className="flex items-start space-x-4">
                 <AlertCircle className="h-6 w-6 text-blue-600 flex-shrink-0 mt-1" />
                 <div>
-                  <h3 className="font-semibold text-blue-800 mb-2">Important Information</h3>
+                  <h2 className="font-semibold text-blue-800 mb-2">Important Information</h2>
                   <ul className="text-blue-700 text-sm space-y-1">
                     <li>• We'll contact you within 1 business day to confirm your pickup time</li>
                     <li>• Please bring a valid photo ID when picking up your medication</li>

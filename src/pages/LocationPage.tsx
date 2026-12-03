@@ -67,11 +67,11 @@ const LocationPage: React.FC = () => {
                 </div>
                 <div>
                   <h2 className="text-2xl font-bold text-gray-900 mb-2">Our Address</h2>
-                  <div className="text-gray-600 space-y-1">
+                  <address className="text-gray-600 space-y-1">
                     <p className="text-lg font-medium"><a href={pharmacyMapLink}>{pharmacyAddress}</a></p>
                     <p>Mississauga, ON {pharmacyPostal}</p>
                     <p>Canada</p>
-                  </div>
+                  </address>
                 </div>
               </div>
 
@@ -102,7 +102,7 @@ const LocationPage: React.FC = () => {
                   <Phone className="h-8 w-8 text-blue-600" />
                 </div>
                 <div>
-                  <h3 className="text-xl font-bold text-gray-900 mb-1">Phone</h3>
+                  <h2 className="text-xl font-bold text-gray-900 mb-1">Phone</h2>
                   <a href={`tel:${pharmacyPhoneCompact}`} className="text-2xl font-bold text-blue-600 hover:text-blue-700 transition-colors duration-200">
                     {pharmacyPhone}
                   </a>
@@ -116,7 +116,7 @@ const LocationPage: React.FC = () => {
                 <div className="p-3 bg-green-100 rounded-lg">
                   <Clock className="h-8 w-8 text-green-600" />
                 </div>
-                <h3 className="text-2xl font-bold text-gray-900">Regular Hours</h3>
+                <h2 className="text-2xl font-bold text-gray-900">Regular Hours</h2>
               </div>
 
               <div className="space-y-3">
@@ -134,7 +134,7 @@ const LocationPage: React.FC = () => {
           <div className="lg:sticky lg:top-8">
             <div className="bg-white rounded-xl shadow-lg overflow-hidden">
               <div className="p-6 bg-gradient-to-r from-orange-500 to-orange-600">
-                <h3 className="text-2xl font-bold text-white mb-2">Find Us on the Map</h3>
+                <h2 className="text-2xl font-bold text-white mb-2">Find Us on the Map</h2>
                 <p className="text-orange-100">
                   Easily accessible location with convenient parking available
                 </p>
@@ -142,6 +142,7 @@ const LocationPage: React.FC = () => {
               <div className="relative">
                 <iframe
                   src={pharmacyMapEmbed}
+                  title={`Map to ${isMaltonDomain ? 'Malton Pharmacy' : 'Goreway Medical Pharmacy'}`}
                   width="100%"
                   height="450"
                   style={{ border: 0 }}
@@ -171,7 +172,7 @@ const LocationPage: React.FC = () => {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {holidayHours.map((holiday, index) => (
                 <div key={index} className="bg-gray-50 rounded-lg p-6 hover:shadow-md transition-shadow duration-200">
-                  <h4 className="font-bold text-gray-900 mb-2">{holiday.holiday}</h4>
+                  <h3 className="font-bold text-gray-900 mb-2">{holiday.holiday}</h3>
                   <p className="text-gray-600 mb-2">{holiday.date}</p>
                   <p className="text-orange-600 font-semibold">{holiday.hours}</p>
                 </div>

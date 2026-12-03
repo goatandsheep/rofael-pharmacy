@@ -31,7 +31,7 @@ const Footer: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {/* Contact Information */}
           <div>
-            <h3 className="text-xl font-bold mb-6 text-orange-400">Contact Information</h3>
+            <h2 className="text-xl font-bold mb-6 text-orange-400">Contact Information</h2>
             <div className="space-y-4">
               <div className="flex items-start space-x-3">
                 <MapPin className="h-5 w-5 text-orange-400 mt-1 flex-shrink-0" />
@@ -58,7 +58,7 @@ const Footer: React.FC = () => {
 
           {/* Hours */}
           <div>
-            <h3 className="text-xl font-bold mb-6 text-orange-400">Hours of Operation</h3>
+            <h2 className="text-xl font-bold mb-6 text-orange-400">Hours of Operation</h2>
             <div className="space-y-2 text-sm">
 
               {regularHours.map((schedule, index) => (
@@ -72,7 +72,7 @@ const Footer: React.FC = () => {
 
           {/* Quick Links */}
           <div>
-            <h3 className="text-xl font-bold mb-6 text-orange-400">Quick Links</h3>
+            <h2 className="text-xl font-bold mb-6 text-orange-400">Quick Links</h2>
             <div className="space-y-3">
               {/* <a href="/location" className="block text-gray-300 hover:text-orange-400 transition-colors duration-200">
                 Location & Hours

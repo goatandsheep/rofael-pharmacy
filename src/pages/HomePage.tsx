@@ -70,9 +70,11 @@ const HomePage: React.FC = () => {
 
               <div className="flex items-center space-x-6 pt-4">
                 <div className="flex items-center space-x-1">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="h-5 w-5 fill-current text-yellow-400" />
-                  ))}
+                  <span role="img" aria-label="5 out of 5 stars" className="inline-flex items-center gap-1">
+                    {[...Array(5)].map((_, i) => (
+                      <Star key={i} className="h-5 w-5 fill-current text-yellow-400" />
+                    ))}
+                  </span>
                 </div>
                 <p className="text-gray-600 font-medium">Trusted by thousands of patients</p>
               </div>
@@ -83,7 +85,7 @@ const HomePage: React.FC = () => {
                 {/* https://images.pexels.com/photos/5207116/pexels-photo-5207116.jpeg */}
                 <img
                   src={`${import.meta.env.BASE_URL}images/goreway-staff.jpg`}
-                  alt="Professional pharmacy interior with modern design"
+                  alt="Pharmacist preparing a prescription at the pharmacy counter"
                   className="w-full h-96 lg:h-[500px] object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
