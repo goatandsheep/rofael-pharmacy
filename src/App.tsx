@@ -5,6 +5,7 @@ import Layout from './components/Layout';
 import HomePage from './pages/HomePage';
 import LocationPage from './pages/LocationPage';
 import PickupFormPage from './pages/PickupFormPage';
+import PrescriptionTransferPage from './pages/PrescriptionTransferPage';
 import ServicesPage from './pages/ServicesPage';
 
 const DevAxeAudit = import.meta.env.DEV
@@ -25,6 +26,7 @@ function App() {
           <Route path="/location" element={<LocationPage />} />
           <Route path="/services" element={<ServicesPage />} />
           <Route path="/pickup-form" element={<PickupFormPage />} />
+          <Route path="/prescription-transfer" element={<PrescriptionTransferPage />} />
         </Routes>
       </Layout>
     </Router>

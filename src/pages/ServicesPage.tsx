@@ -1,10 +1,28 @@
-import { Award, Clock, FileText, Heart, Home, Pill, Shield, Stethoscope, UserGroup, Users } from 'lucide-react';
+import { Award, Clock, FileText, Heart, Home, HouseArrowLeft, Pill, PillBottle, Shield, Stethoscope, UserGroup, Users } from 'lucide-react';
 import React from 'react';
+import { Link } from 'react-router-dom';
 
 import { getPharmacyConfig } from '../config/pharmacy';
 
 const ServicesPage: React.FC = () => {
   const pharmacy = getPharmacyConfig(window.location.hostname);
+
+  const onlineServices = [
+    {
+      icon: <PillBottle aria-hidden="true" className="h-8 w-8 text-orange-500" />,
+      title: 'Medication Pickup',
+      description: 'Schedule a prescription refill to be prepared for pickup at the pharmacy.',
+      href: '/pickup-form',
+      action: 'Schedule a pickup',
+    },
+    {
+      icon: <HouseArrowLeft aria-hidden="true" className="h-8 w-8 text-blue-600" />,
+      title: 'Prescription Transfer',
+      description: 'Request a prescription transfer from your previous pharmacy to our team.',
+      href: '/prescription-transfer',
+      action: 'Request a transfer',
+    },
+  ];
 
   const services = [
     {
@@ -84,6 +102,35 @@ const ServicesPage: React.FC = () => {
       </section>
 
       <div className="container mx-auto px-4 py-16">
+        {/* Online Services */}
+        <section className="mb-20">
+          <div className="text-center mb-12">
+            <h2 className="text-3xl font-bold text-gray-900 mb-4">Online Services</h2>
+            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+              Conveniently request prescription services online.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+            {onlineServices.map((service) => (
+              <Link
+                key={service.title}
+                to={service.href}
+                className="flex h-full flex-col bg-white rounded-xl shadow-lg p-8 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600"
+              >
+                <div className="flex items-center space-x-4 mb-4">
+                  <div className="p-3 bg-gray-50 rounded-lg">
+                    {service.icon}
+                  </div>
+                  <h3 className="text-xl font-bold text-gray-900">{service.title}</h3>
+                </div>
+                <p className="text-gray-600 leading-relaxed mb-4">{service.description}</p>
+                <span className="mt-auto pt-4 font-semibold text-blue-600">{service.action}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+
         {/* Core Services */}
         <section className="mb-20">
           <div className="text-center mb-12">
@@ -121,7 +168,23 @@ const ServicesPage: React.FC = () => {
             {specialtyServices.map((service, index) => (
               <div key={index} className="bg-white rounded-xl shadow-lg p-8 border-l-4 border-blue-500">
                 <h3 className="text-xl font-bold text-gray-900 mb-4">{service.title}</h3>
-                <p className="text-gray-600 leading-relaxed">{service.description}</p>
+                <p className="text-gray-600 leading-relaxed">
+                  {service.description}
+                  {service.title === 'Vaccination Services' && pharmacy.vaccinationReferralUrl && (
+                    <>
+                      {' '}Vaccination services are not available on-site. Please see the nearby sister store{' '}
+                      <a
+                        href={pharmacy.vaccinationReferralUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-blue-600 underline"
+                      >
+                        Goreway Pharmacy
+                      </a>{' '}
+                      for vaccination services.
+                    </>
+                  )}
+                </p>
               </div>
             ))}
           </div>

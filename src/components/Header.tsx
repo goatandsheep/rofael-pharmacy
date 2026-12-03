@@ -2,13 +2,20 @@ import { MapPin, Menu, Phone, X } from 'lucide-react';
 import React, { useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 
-import { getPharmacyConfig } from '../config/pharmacy';
+import {
+  DEV_PHARMACY_LOCATION_STORAGE_KEY,
+  getPharmacyConfig,
+  pharmacyLocationOptions,
+} from '../config/pharmacy';
 
 const Header: React.FC = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const location = useLocation();
   const pharmacy = getPharmacyConfig(window.location.hostname);
+  const developmentLocationId = import.meta.env.DEV
+    ? window.localStorage.getItem(DEV_PHARMACY_LOCATION_STORAGE_KEY) ?? ''
+    : '';
 
   const navigation = [
     { name: 'Home', href: '/' },
@@ -20,6 +27,35 @@ const Header: React.FC = () => {
 
   return (
     <header className="bg-white shadow-sm border-b-2 border-orange-100 sticky top-0 z-50">
+      {import.meta.env.DEV && (
+        <div className="bg-gray-900 text-white py-2">
+          <div className="container mx-auto px-4 flex justify-center">
+            <label htmlFor="dev-pharmacy-location" className="flex items-center gap-2 text-sm">
+              <span>Dev location:</span>
+              <select
+                id="dev-pharmacy-location"
+                value={developmentLocationId}
+                onChange={(event) => {
+                  const selectedLocationId = event.currentTarget.value;
+                  if (selectedLocationId) {
+                    window.localStorage.setItem(DEV_PHARMACY_LOCATION_STORAGE_KEY, selectedLocationId);
+                  } else {
+                    window.localStorage.removeItem(DEV_PHARMACY_LOCATION_STORAGE_KEY);
+                  }
+                  window.location.reload();
+                }}
+                className="rounded px-2 py-1 text-gray-900"
+              >
+                <option value="">Use domain default</option>
+                {pharmacyLocationOptions.map((option) => (
+                  <option key={option.id} value={option.id}>{option.name}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+        </div>
+      )}
+
       {/* Top contact bar */}
       <div className="bg-gradient-to-r from-orange-500 to-orange-600 text-white py-2">
         <div className="container mx-auto px-4 flex justify-center items-center space-x-6 text-sm">

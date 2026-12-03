@@ -31,6 +31,11 @@ const SEOHead: React.FC = () => {
           title: `Medication Pickup Form | ${pharmacy.name}`,
           description: `Schedule your medication pickup at ${pharmacy.name}. Complete our simple form to arrange convenient prescription collection.`,
         };
+      case '/prescription-transfer':
+        return {
+          title: `Prescription Transfer | ${pharmacy.name}`,
+          description: `Request a prescription transfer to ${pharmacy.name}. Provide your contact and previous pharmacy details and our team will follow up.`,
+        };
       default:
         return {
           title: `${pharmacy.name} | Your Trusted Community Pharmacy`,

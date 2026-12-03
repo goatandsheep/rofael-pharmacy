@@ -4,6 +4,8 @@ interface RegularHours {
 }
 
 interface PharmacyProfile {
+  id: string;
+  domains: readonly string[];
   name: string;
   logoFile: string;
   address: {
@@ -22,6 +24,7 @@ interface PharmacyProfile {
   reviewUrl: string;
   regularHours: readonly RegularHours[];
   structuredHours: readonly string[];
+  vaccinationReferralUrl?: string;
   coordinates: {
     latitude: number;
     longitude: number;
@@ -30,6 +33,8 @@ interface PharmacyProfile {
 
 const pharmacyProfiles = {
   malton: {
+    id: 'malton',
+    domains: ['maltonpharmacy.ca'],
     name: 'Malton Pharmacy',
     logoFile: 'malton.png',
     address: {
@@ -57,12 +62,15 @@ const pharmacyProfiles = {
       'Fr 09:00-18:00',
       'Sa 09:00-14:00',
     ],
+    vaccinationReferralUrl: 'https://gorewaypharmacy.ca',
     coordinates: {
       latitude: 43.7218761,
       longitude: -79.6445294,
     },
   },
   goreway: {
+    id: 'goreway',
+    domains: ['gorewaypharmacy.ca'],
     name: 'Goreway Medical Pharmacy',
     logoFile: 'goreway.png',
     address: {
@@ -96,10 +104,23 @@ const pharmacyProfiles = {
   },
 } satisfies Record<'malton' | 'goreway', PharmacyProfile>;
 
+export const DEV_PHARMACY_LOCATION_STORAGE_KEY = 'rofael-dev-pharmacy-location';
+export const pharmacyLocationOptions = Object.values(pharmacyProfiles).map(({ id, name }) => ({ id, name }));
+
 export function getPharmacyConfig(hostname: string): PharmacyProfile {
   const normalizedHostname = hostname.toLowerCase().replace(/^www\./, '');
 
-  return normalizedHostname === 'maltonpharmacy.ca'
-    ? pharmacyProfiles.malton
-    : pharmacyProfiles.goreway;
+  if (import.meta.env.DEV && typeof window !== 'undefined') {
+    const developmentLocationId = window.localStorage.getItem(DEV_PHARMACY_LOCATION_STORAGE_KEY);
+    const developmentProfile = Object.values(pharmacyProfiles)
+      .find((profile) => profile.id === developmentLocationId);
+
+    if (developmentProfile) {
+      return developmentProfile;
+    }
+  }
+
+  return Object.values(pharmacyProfiles)
+    .find((profile) => profile.domains.includes(normalizedHostname))
+    ?? pharmacyProfiles.goreway;
 }
