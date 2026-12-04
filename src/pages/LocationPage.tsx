@@ -5,9 +5,8 @@ import { getPharmacyConfig } from '../config/pharmacy';
 
 const LocationPage: React.FC = () => {
   const pharmacy = getPharmacyConfig(window.location.hostname);
-  const currentYear = new Date().getFullYear();
-
-  const holidayHours = [
+  const specialHours = pharmacy.specialHours;
+  const fallbackHolidayHours = [
     { holiday: 'New Year', date: 'Wednesday, January 1, 2025', hours: '10:00 AM - 3:00 PM' },
     { holiday: 'Good Friday', date: 'Friday, April 18, 2025', hours: '10:00 AM - 3:00 PM' },
     { holiday: 'Easter Monday', date: 'Monday, April 21, 2025', hours: '10:00 AM - 3:00 PM' },
@@ -21,8 +20,6 @@ const LocationPage: React.FC = () => {
     { holiday: 'Christmas Day', date: 'Thursday, December 25, 2025', hours: '10:00 AM - 3:00 PM' },
     { holiday: 'Boxing Day', date: 'Friday, December 26, 2025', hours: '10:00 AM - 3:00 PM' },
   ];
-  // TODO: fetch holiday hours from Google Maps
-
   return (
     <div className="min-h-screen bg-gray-50">
       {/* Header Section */}
@@ -99,11 +96,13 @@ const LocationPage: React.FC = () => {
                 <div className="p-3 bg-green-100 rounded-lg">
                   <Clock className="h-8 w-8 text-green-600" />
                 </div>
-                <h2 className="text-2xl font-bold text-gray-900">Regular Hours</h2>
+                <div>
+                  <h2 className="text-2xl font-bold text-gray-900">Hours of Operation</h2>
+                </div>
               </div>
 
               <div className="space-y-3">
-                {pharmacy.regularHours.map((schedule, index) => (
+                {pharmacy.weeklyHours.map((schedule, index) => (
                   <div key={index} className="flex justify-between items-center py-2 border-b border-gray-100 last:border-b-0">
                     <span className="font-medium text-gray-900">{schedule.day}</span>
                     <span className="text-gray-600">{schedule.hours}</span>
@@ -147,13 +146,13 @@ const LocationPage: React.FC = () => {
                 <Calendar className="h-8 w-8 text-red-600" />
               </div>
               <div>
-                <h2 className="text-3xl font-bold text-gray-900 mb-2">Holiday Hours {currentYear}</h2>
-                <p className="text-gray-600">Special operating hours during statutory holidays</p>
+                <h2 className="text-3xl font-bold text-gray-900 mb-2">Holiday Hours</h2>
+                <p className="text-gray-600">Special operating hours during statutory holidays.</p>
               </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {holidayHours.map((holiday, index) => (
+              {(pharmacy.hoursSource === 'google' ? specialHours : fallbackHolidayHours).map((holiday, index) => (
                 <div key={index} className="bg-gray-50 rounded-lg p-6 hover:shadow-md transition-shadow duration-200">
                   <h3 className="font-bold text-gray-900 mb-2">{holiday.holiday}</h3>
                   <p className="text-gray-600 mb-2">{holiday.date}</p>

@@ -31,7 +31,7 @@ const HomePage: React.FC = () => {
   ];
 
   const stats = [
-    { number: "15+", label: "Years of Service" },
+    { number: "35+", label: "Years of Service" },
     { number: "5000+", label: "Patients Served" },
     { number: "99%", label: "Customer Satisfaction" },
     { number: "7", label: "Days a Week" }

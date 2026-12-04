@@ -42,8 +42,7 @@ const Footer: React.FC = () => {
           <div>
             <h2 className="text-xl font-bold mb-6 text-orange-400">Hours of Operation</h2>
             <div className="space-y-2 text-sm">
-
-              {pharmacy.regularHours.map((schedule, index) => (
+              {pharmacy.weeklyHours.map((schedule, index) => (
                 <div key={index} className="flex justify-between">
                   <span className="text-gray-300">{schedule.day}</span>
                   <span>{schedule.hours}</span>
