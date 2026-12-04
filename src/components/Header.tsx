@@ -44,7 +44,7 @@ const Header: React.FC = () => {
                   }
                   window.location.reload();
                 }}
-                className="rounded px-2 py-1 text-gray-900"
+                className="rounded border border-gray-300 bg-white px-2 py-1 text-gray-900 focus:outline-none focus:ring-2 focus:ring-orange-500"
               >
                 <option value="">Use domain default</option>
                 {pharmacyLocationOptions.map((option) => (
