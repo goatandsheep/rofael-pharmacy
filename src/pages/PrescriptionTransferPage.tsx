@@ -1,6 +1,7 @@
 import { AlertCircle, CheckCircle, Clock, Send } from 'lucide-react';
 import React, { useRef, useState } from 'react';
 
+import TurnstileWidget, { type TurnstileWidgetHandle } from '../components/TurnstileWidget';
 import { getPharmacyConfig } from '../config/pharmacy';
 
 interface TransferFormData {
@@ -48,11 +49,21 @@ const PrescriptionTransferPage: React.FC = () => {
   const [errors, setErrors] = useState<TransferFormErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [captchaError, setCaptchaError] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
+  const turnstileRef = useRef<TurnstileWidgetHandle | null>(null);
 
   const updateField = (field: keyof TransferFormData, value: string) => {
     setFormData((current) => ({ ...current, [field]: value }));
     setErrors((current) => ({ ...current, [field]: undefined }));
+  };
+
+  const handleTurnstileTokenChange = (token: string) => {
+    setTurnstileToken(token);
+    if (token) {
+      setCaptchaError(false);
+    }
   };
 
   const validateForm = (): keyof TransferFormData | undefined => {
@@ -95,6 +106,12 @@ const PrescriptionTransferPage: React.FC = () => {
       return;
     }
 
+    if (!turnstileToken) {
+      setCaptchaError(true);
+      requestAnimationFrame(() => turnstileRef.current?.focus());
+      return;
+    }
+
     setIsSubmitting(true);
     setSubmitStatus('idle');
 
@@ -106,6 +123,7 @@ const PrescriptionTransferPage: React.FC = () => {
         },
         body: JSON.stringify({
           ...formData,
+          turnstileToken,
           formType: 'prescription-transfer',
           timestamp: new Date().toISOString(),
           source: `${pharmacy.name} Prescription Transfer Website`,
@@ -123,6 +141,7 @@ const PrescriptionTransferPage: React.FC = () => {
       setSubmitStatus('error');
     } finally {
       setIsSubmitting(false);
+      turnstileRef.current?.reset();
     }
   };
 
@@ -332,6 +351,15 @@ const PrescriptionTransferPage: React.FC = () => {
                     className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors duration-200 resize-vertical"
                   />
                 </div>
+              </div>
+
+              <div>
+                <TurnstileWidget ref={turnstileRef} onTokenChange={handleTurnstileTokenChange} />
+                {captchaError && (
+                  <p role="alert" className="mt-2 text-sm text-red-600">
+                    Please complete the security verification.
+                  </p>
+                )}
               </div>
 
               <button
