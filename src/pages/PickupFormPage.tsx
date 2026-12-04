@@ -1,6 +1,7 @@
 import { AlertCircle, CheckCircle, Clock, Send } from 'lucide-react';
 import React, { useRef, useState } from 'react';
 
+import TurnstileWidget, { type TurnstileWidgetHandle } from '../components/TurnstileWidget';
 import { getPharmacyConfig } from '../config/pharmacy';
 
 interface FormData {
@@ -27,8 +28,11 @@ const PickupFormPage: React.FC = () => {
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [captchaError, setCaptchaError] = useState(false);
   const [errors, setErrors] = useState<Partial<FormData>>({});
   const formRef = useRef<HTMLFormElement>(null);
+  const turnstileRef = useRef<TurnstileWidgetHandle | null>(null);
 
   const validateForm = (): keyof FormData | undefined => {
     const newErrors: Partial<FormData> = {};
@@ -90,6 +94,13 @@ const PickupFormPage: React.FC = () => {
     }
   };
 
+  const handleTurnstileTokenChange = (token: string) => {
+    setTurnstileToken(token);
+    if (token) {
+      setCaptchaError(false);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -98,6 +109,12 @@ const PickupFormPage: React.FC = () => {
       requestAnimationFrame(() => {
         formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
       });
+      return;
+    }
+
+    if (!turnstileToken) {
+      setCaptchaError(true);
+      requestAnimationFrame(() => turnstileRef.current?.focus());
       return;
     }
 
@@ -112,6 +129,7 @@ const PickupFormPage: React.FC = () => {
         },
         body: JSON.stringify({
           ...formData,
+          turnstileToken,
           phoneNumber: `+1${formData.phoneNumber}`, // Add +1 prefix for submission
           timestamp: new Date().toISOString(),
           source: `${pharmacy.name} Website`
@@ -137,6 +155,7 @@ const PickupFormPage: React.FC = () => {
       setSubmitStatus('error');
     } finally {
       setIsSubmitting(false);
+      turnstileRef.current?.reset();
     }
   };
 
@@ -342,6 +361,15 @@ const PickupFormPage: React.FC = () => {
                     className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors duration-200 resize-vertical"
                   />
                 </div>
+              </div>
+
+              <div>
+                <TurnstileWidget ref={turnstileRef} onTokenChange={handleTurnstileTokenChange} />
+                {captchaError && (
+                  <p role="alert" className="mt-2 text-sm text-red-600">
+                    Please complete the security verification.
+                  </p>
+                )}
               </div>
 
               {/* Submit Button */}
