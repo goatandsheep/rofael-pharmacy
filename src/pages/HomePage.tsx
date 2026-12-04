@@ -1,4 +1,4 @@
-import { ChevronRight, Clock, Heart, Pill, Shield, Star, Users } from 'lucide-react';
+import { ChevronRight, Clock, Pill, Shield, Star, Users } from 'lucide-react';
 import React from 'react';
 import { Link } from 'react-router-dom';
 
