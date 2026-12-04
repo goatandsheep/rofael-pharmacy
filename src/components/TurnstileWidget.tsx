@@ -35,6 +35,10 @@ export interface TurnstileWidgetHandle {
 
 interface TurnstileWidgetProps {
   onTokenChange: (token: string) => void;
+  phone: {
+    display: string;
+    compact: string;
+  };
 }
 
 let turnstileScriptPromise: Promise<void> | null = null;
@@ -70,7 +74,7 @@ function loadTurnstileScript(): Promise<void> {
 }
 
 const TurnstileWidget = forwardRef<TurnstileWidgetHandle, TurnstileWidgetProps>(
-  function TurnstileWidget({ onTokenChange }, ref) {
+  function TurnstileWidget({ onTokenChange, phone }, ref) {
     const containerRef = useRef<HTMLDivElement>(null);
     const widgetIdRef = useRef<string | null>(null);
     const onTokenChangeRef = useRef(onTokenChange);
@@ -144,7 +148,11 @@ const TurnstileWidget = forwardRef<TurnstileWidgetHandle, TurnstileWidgetProps>(
         />
         {hasError && (
           <p role="alert" className="mt-2 text-sm text-red-600">
-            Security verification is unavailable. Please refresh the page and try again.
+            There was a problem with security verification. Please try again or call{' '}
+            <a className="font-medium underline" href={`tel:${phone.compact}`}>
+              {phone.display}
+            </a>{' '}
+            to submit your request.
           </p>
         )}
       </div>

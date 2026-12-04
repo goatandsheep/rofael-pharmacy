@@ -364,7 +364,11 @@ const PickupFormPage: React.FC = () => {
               </div>
 
               <div>
-                <TurnstileWidget ref={turnstileRef} onTokenChange={handleTurnstileTokenChange} />
+                <TurnstileWidget
+                  ref={turnstileRef}
+                  onTokenChange={handleTurnstileTokenChange}
+                  phone={pharmacy.phone}
+                />
                 {captchaError && (
                   <p role="alert" className="mt-2 text-sm text-red-600">
                     Please complete the security verification.
