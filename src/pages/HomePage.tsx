@@ -99,9 +99,9 @@ const HomePage: React.FC = () => {
               {/* <div className="absolute -top-4 -right-4 bg-white rounded-full p-4 shadow-lg">
                 <Award className="h-8 w-8 text-orange-500" />
               </div> */}
-              <div className="absolute -bottom-4 -left-4 bg-white rounded-full p-4 shadow-lg">
+              {/* <div className="absolute -bottom-4 -left-4 bg-white rounded-full p-4 shadow-lg">
                 <Heart className="h-8 w-8 text-red-500" />
-              </div>
+              </div> */}
             </div>
           </div>
         </div>
