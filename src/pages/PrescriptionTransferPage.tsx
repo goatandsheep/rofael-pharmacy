@@ -352,7 +352,9 @@ const PrescriptionTransferPage: React.FC = () => {
                   />
                 </div>
               </div>
-
+              <div className="hidden" aria-hidden="true">
+                <input type="text" name="hp_field" tabIndex={-1} autoComplete="off" />
+              </div>
               <div>
                 <TurnstileWidget
                   ref={turnstileRef}

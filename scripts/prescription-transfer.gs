@@ -47,9 +47,7 @@ function doPost(e) {
                 .setMimeType(ContentService.MimeType.JSON);
         }
 
-        var patientFirstName = data['firstName'];
-        var patientLastName = data['lastName'];
-        var patientName = `${patientFirstName} ${patientLastName}`;
+        var patientName = data['fullName'];
         if (!patientName) {
             return ContentService.createTextOutput(JSON.stringify({ "result": "error", "message": "Missing name" }))
                 .setMimeType(ContentService.MimeType.JSON);
