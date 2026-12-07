@@ -146,6 +146,12 @@ const TurnstileWidget = forwardRef<TurnstileWidgetHandle, TurnstileWidgetProps>(
           aria-label="Cloudflare Turnstile security verification"
           tabIndex={0}
         />
+
+        <div className="hidden" aria-hidden="true">
+          <input type="text" name="hp_field" tabIndex={-1} autoComplete="off" />
+        </div>
+        <div className="cf-turnstile" data-sitekey="0x4AAAAAAEIRV-DF9vES04BY" data-error-callback="disableSubmit"
+          data-expired-callback="disableSubmit"></div>
         {hasError && (
           <p role="alert" className="mt-2 text-sm text-red-600">
             There was a problem with security verification. Please try again or call{' '}
