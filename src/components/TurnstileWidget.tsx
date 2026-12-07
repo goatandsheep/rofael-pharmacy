@@ -98,6 +98,7 @@ const TurnstileWidget = forwardRef<TurnstileWidgetHandle, TurnstileWidgetProps>(
       let isMounted = true;
 
       if (!TURNSTILE_SITE_KEY) {
+        console.error('cf-error', 'no key')
         setHasError(true);
         return () => {
           isMounted = false;
@@ -119,12 +120,14 @@ const TurnstileWidget = forwardRef<TurnstileWidgetHandle, TurnstileWidgetProps>(
             'expired-callback': () => onTokenChangeRef.current(''),
             'error-callback': () => {
               onTokenChangeRef.current('');
+              console.error('cf-error', 'error-callback')
               setHasError(true);
             },
           });
         })
         .catch(() => {
           if (isMounted) {
+            console.error('cf-error', 'not mounted');
             setHasError(true);
           }
         });
