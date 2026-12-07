@@ -336,7 +336,9 @@ const PickupFormPage: React.FC = () => {
               </div>
 
               <div className="hidden" aria-hidden="true">
-                <input type="text" name="hp_field" tabIndex={-1} autoComplete="off" />
+                <input type="text" name="hp_field" tabIndex={-1} autoComplete="off" value={formData.hp_field}
+                  onChange={handleInputChange}
+                />
               </div>
               <div>
                 <TurnstileWidget

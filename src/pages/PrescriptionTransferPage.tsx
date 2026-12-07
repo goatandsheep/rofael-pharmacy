@@ -13,6 +13,7 @@ interface TransferFormData {
   previousPharmacyPhoneNumber: string;
   previousPrescriptionNumber: string;
   message: string;
+  hp_field: string;
 }
 
 type TransferFormErrors = Partial<Record<keyof TransferFormData, string>>;
@@ -26,6 +27,7 @@ const initialFormData: TransferFormData = {
   previousPharmacyPhoneNumber: '',
   previousPrescriptionNumber: '',
   message: '',
+  hp_field: '',
 };
 
 const requiredFields = [
@@ -353,7 +355,10 @@ const PrescriptionTransferPage: React.FC = () => {
                 </div>
               </div>
               <div className="hidden" aria-hidden="true">
-                <input type="text" name="hp_field" tabIndex={-1} autoComplete="off" />
+                <input type="text" name="hp_field" tabIndex={-1} autoComplete="off"
+                  value={formData.hp_field}
+                  onChange={(event) => updateField('hp_field', event.currentTarget.value)}
+                />
               </div>
               <div>
                 <TurnstileWidget
