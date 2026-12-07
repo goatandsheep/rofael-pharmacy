@@ -150,7 +150,7 @@ const TurnstileWidget = forwardRef<TurnstileWidgetHandle, TurnstileWidgetProps>(
         <div className="hidden" aria-hidden="true">
           <input type="text" name="hp_field" tabIndex={-1} autoComplete="off" />
         </div>
-        <div className="cf-turnstile" data-sitekey="0x4AAAAAAEIRV-DF9vES04BY" data-error-callback="disableSubmit"
+        <div className="cf-turnstile" data-sitekey={TURNSTILE_SITE_KEY} data-error-callback="disableSubmit"
           data-expired-callback="disableSubmit"></div>
         {hasError && (
           <p role="alert" className="mt-2 text-sm text-red-600">
