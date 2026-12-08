@@ -16,7 +16,7 @@ type HoursSource = 'fallback' | 'google';
 
 interface BasePharmacyProfile {
   id: PharmacyId;
-  domains: readonly string[];
+  domain: string;
   name: string;
   logoFile: string;
   address: {
@@ -61,7 +61,7 @@ const pharmacyHours = hoursSnapshot as HoursSnapshot;
 const pharmacyProfiles = {
   malton: {
     id: 'malton',
-    domains: ['maltonpharmacy.ca'],
+    domain: 'maltonpharmacy.ca',
     name: 'Malton Pharmacy',
     logoFile: 'malton.png',
     address: {
@@ -91,7 +91,7 @@ const pharmacyProfiles = {
   },
   goreway: {
     id: 'goreway',
-    domains: ['gorewaypharmacy.ca'],
+    domain: 'gorewaypharmacy.ca',
     name: 'Goreway Medical Pharmacy',
     logoFile: 'goreway.png',
     address: {
@@ -148,7 +148,7 @@ export function getPharmacyConfig(hostname: string): PharmacyProfile {
   }
 
   const profile = Object.values(pharmacyProfiles)
-    .find((profile) => profile.domains.includes(normalizedHostname))
+    .find((profile) => profile.domain === normalizedHostname)
     ?? pharmacyProfiles.goreway;
 
   return withHours(profile);

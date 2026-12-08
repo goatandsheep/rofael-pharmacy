@@ -18,7 +18,26 @@ function doPost(e) {
 
         var scriptProperties = PropertiesService.getScriptProperties();
         var turnstileSecretKey = scriptProperties.getProperty('CF_TURNSTILE_SECRET_KEY');
-        var targetEmail = scriptProperties.getProperty('TARGET_EMAIL');
+        var targetEmail;
+        var headers = e.headers || {};
+        var referrerOrigin = headers.origin || headers.Origin ||
+            headers.referrer || headers.referer || headers.Referrer || headers.Referer || "";
+        var referrerHostname = "";
+
+        // Resolve a hostname without relying on any redirect or payload values.
+        if (typeof referrerOrigin === "string" && referrerOrigin) {
+            var originMatch = referrerOrigin.match(/^https?:\/\/([^\/]+)/i);
+            if (originMatch) {
+                referrerHostname = originMatch[1].toLowerCase();
+            }
+        }
+        referrerHostname = referrerHostname.replace(/^www\./, "").replace(/:\d+$/, "");
+
+        if (referrerHostname === "maltonpharmacy.ca") {
+            targetEmail = scriptProperties.getProperty('TARGET_EMAIL_MALTON');
+        } else {
+            targetEmail = scriptProperties.getProperty('TARGET_EMAIL_GOREWAY');
+        }
 
         var turnstileToken = data.turnstileToken;
 
