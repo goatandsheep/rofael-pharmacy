@@ -146,8 +146,8 @@ const LocationPage: React.FC = () => {
                 <Calendar className="h-8 w-8 text-red-600" />
               </div>
               <div>
-                <h2 className="text-3xl font-bold text-gray-900 mb-2">Holiday Hours</h2>
-                <p className="text-gray-600">Special operating hours during statutory holidays.</p>
+                <h2 className="text-3xl font-bold text-gray-900 mb-2">Upcoming Holiday Hours</h2>
+                <p className="text-gray-600">Special operating hours during statutory holidays (typically matching Sunday hours). Only hours in the next 7 days will be present</p>
               </div>
             </div>
 

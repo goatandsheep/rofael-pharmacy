@@ -1,0 +1,26 @@
+{
+  "malton": [
+    {
+      "date": "12-25",
+      "holiday": "Christmas Day",
+      "hours": "Closed"
+    },
+    {
+      "date": "01-01",
+      "holiday": "New Year's Day",
+      "hours": "11:00 AM - 3:00 PM"
+    }
+  ],
+  "goreway": [
+    {
+      "date": "12-25",
+      "holiday": "Christmas Day",
+      "hours": "Closed"
+    },
+    {
+      "date": "01-01",
+      "holiday": "New Year's Day",
+      "hours": "11:00 AM - 3:00 PM"
+    }
+  ]
+}

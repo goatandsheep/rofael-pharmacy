@@ -2,6 +2,7 @@ import { readFile, rename, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 const hoursFile = fileURLToPath(new URL('../src/data/pharmacy-hours.json', import.meta.url));
+const overridesFile = fileURLToPath(new URL('./holiday-overrides.json', import.meta.url));
 const apiKey = process.env.VITE_GOOGLE_PLACES_API_KEY;
 
 if (!apiKey) {
@@ -10,21 +11,6 @@ if (!apiKey) {
 
 function getDateKey(date) {
   return `${date.year}-${date.month}-${date.day}`;
-}
-
-function getMonthOffsetDate(date, monthOffset) {
-  const targetMonth = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + monthOffset, 1));
-  const lastDayOfTargetMonth = new Date(Date.UTC(
-    targetMonth.getUTCFullYear(),
-    targetMonth.getUTCMonth() + 1,
-    0,
-  )).getUTCDate();
-
-  return new Date(Date.UTC(
-    targetMonth.getUTCFullYear(),
-    targetMonth.getUTCMonth(),
-    Math.min(date.getUTCDate(), lastDayOfTargetMonth),
-  ));
 }
 
 function formatTime(hour, minute) {
@@ -60,43 +46,111 @@ function formatWeekdayDescriptions(openingHours, locationId) {
   });
 }
 
+function formatDateLabel(date) {
+  return new Intl.DateTimeFormat('en-CA', {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(Date.UTC(date.year, date.month - 1, date.day)));
+}
+
 function formatSpecialHours(openingHours) {
   const periods = openingHours.periods ?? [];
-  const now = new Date();
-  const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
-  const firstDate = getMonthOffsetDate(today, -1).getTime();
-  const lastDate = getMonthOffsetDate(today, 1).getTime();
 
-  return (openingHours.specialDays ?? [])
-    .filter(({ date }) => {
-      const timestamp = Date.UTC(date.year, date.month - 1, date.day);
-      return timestamp >= firstDate && timestamp <= lastDate;
-    })
-    .map(({ date }) => {
-      const dateKey = getDateKey(date);
-      const matchingPeriods = periods.filter((period) => {
-        const periodDate = period.open.date ?? period.close?.date;
-        return periodDate && getDateKey(periodDate) === dateKey;
-      });
-      const dateLabel = new Intl.DateTimeFormat('en-CA', {
-        weekday: 'long',
-        month: 'long',
-        day: 'numeric',
-        year: 'numeric',
-        timeZone: 'UTC',
-      }).format(new Date(Date.UTC(date.year, date.month - 1, date.day)));
-
-      return {
-        holiday: 'Special hours',
-        date: dateLabel,
-        hours: matchingPeriods.length
-          ? matchingPeriods.map(formatPeriod).join(', ')
-          : 'Closed',
-      };
+  return (openingHours.specialDays ?? []).map(({ date }) => {
+    const dateKey = getDateKey(date);
+    const matchingPeriods = periods.filter((period) => {
+      const periodDate = period.open.date ?? period.close?.date;
+      return periodDate && getDateKey(periodDate) === dateKey;
     });
+    return {
+      holiday: 'Special hours',
+      date: formatDateLabel(date),
+      hours: matchingPeriods.length
+        ? matchingPeriods.map(formatPeriod).join(', ')
+        : 'Closed',
+      dateKey,
+      utc: toUtcMilliseconds(date),
+    };
+  });
+}
+
+const OVERRIDE_WINDOW_DAYS = 7;
+
+function parseMonthDay(value) {
+  const [month, day] = String(value).split('-').map(Number);
+  if (!month || !day || month > 12 || day > 31) {
+    throw new Error(`Invalid holiday override "${value}" (expected MM-DD).`);
+  }
+  return { month, day };
+}
+
+function toUtcMilliseconds({ year, month, day }) {
+  return Date.UTC(year, month - 1, day);
+}
+
+function resolveNextOccurrence(monthDay) {
+  const now = new Date();
+  const startOfTodayUtc = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+  const earliestUtc = startOfTodayUtc + OVERRIDE_WINDOW_DAYS * 86_400_000;
+
+  for (let offset = 0; offset < 8; offset++) {
+    const year = now.getUTCFullYear() + offset;
+    const date = { year, month: monthDay.month, day: monthDay.day };
+    const utc = toUtcMilliseconds(date);
+    const rolled = new Date(utc);
+    if (rolled.getUTCMonth() + 1 !== monthDay.month || rolled.getUTCDate() !== monthDay.day) {
+      continue;
+    }
+    if (utc >= earliestUtc) {
+      return date;
+    }
+  }
+  return null;
+}
+
+function buildSpecialHours(openingHours, locationId, overrides) {
+  const merged = new Map();
+  for (const entry of formatSpecialHours(openingHours)) {
+    merged.set(entry.dateKey, entry);
+  }
+
+  const googleDateKeys = new Set((openingHours.specialDays ?? []).map(({ date }) => getDateKey(date)));
+
+  for (const entry of [...(overrides.all ?? []), ...(overrides[locationId] ?? [])]) {
+    const date = resolveNextOccurrence(parseMonthDay(entry.date));
+    if (!date) {
+      console.warn(`Skipping holiday override ${entry.date} for ${locationId}: no occurrence outside Google's ${OVERRIDE_WINDOW_DAYS}-day window.`);
+      continue;
+    }
+    const dateKey = getDateKey(date);
+    if (googleDateKeys.has(dateKey)) {
+      continue;
+    }
+    merged.set(dateKey, {
+      holiday: entry.holiday ?? 'Special hours',
+      date: formatDateLabel(date),
+      hours: entry.hours ?? 'Closed',
+      utc: toUtcMilliseconds(date),
+    });
+  }
+
+  return [...merged.values()]
+    .sort((a, b) => a.utc - b.utc)
+    .map(({ utc, dateKey, ...entry }) => entry);
 }
 
 const previousSnapshot = JSON.parse(await readFile(hoursFile, 'utf8'));
+let overridesConfig = { all: [] };
+try {
+  overridesConfig = JSON.parse(await readFile(overridesFile, 'utf8'));
+} catch (error) {
+  if (error.code !== 'ENOENT') {
+    throw error;
+  }
+}
 const updatedLocations = {};
 
 for (const [locationId, location] of Object.entries(previousSnapshot.locations)) {
@@ -120,7 +174,7 @@ for (const [locationId, location] of Object.entries(previousSnapshot.locations))
   updatedLocations[locationId] = {
     placeId: location.placeId,
     weeklyHours: formatWeekdayDescriptions(place.currentOpeningHours, locationId),
-    specialHours: formatSpecialHours(place.currentOpeningHours),
+    specialHours: buildSpecialHours(place.currentOpeningHours, locationId, overridesConfig),
   };
 }
 
