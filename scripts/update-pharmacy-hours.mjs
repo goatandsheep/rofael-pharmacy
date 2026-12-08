@@ -12,6 +12,21 @@ function getDateKey(date) {
   return `${date.year}-${date.month}-${date.day}`;
 }
 
+function getMonthOffsetDate(date, monthOffset) {
+  const targetMonth = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + monthOffset, 1));
+  const lastDayOfTargetMonth = new Date(Date.UTC(
+    targetMonth.getUTCFullYear(),
+    targetMonth.getUTCMonth() + 1,
+    0,
+  )).getUTCDate();
+
+  return new Date(Date.UTC(
+    targetMonth.getUTCFullYear(),
+    targetMonth.getUTCMonth(),
+    Math.min(date.getUTCDate(), lastDayOfTargetMonth),
+  ));
+}
+
 function formatTime(hour, minute) {
   const formattedHour = hour % 12 || 12;
   const period = hour < 12 ? 'AM' : 'PM';
@@ -47,29 +62,38 @@ function formatWeekdayDescriptions(openingHours, locationId) {
 
 function formatSpecialHours(openingHours) {
   const periods = openingHours.periods ?? [];
+  const now = new Date();
+  const today = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  const firstDate = getMonthOffsetDate(today, -1).getTime();
+  const lastDate = getMonthOffsetDate(today, 1).getTime();
 
-  return (openingHours.specialDays ?? []).map(({ date }) => {
-    const dateKey = getDateKey(date);
-    const matchingPeriods = periods.filter((period) => {
-      const periodDate = period.open.date ?? period.close?.date;
-      return periodDate && getDateKey(periodDate) === dateKey;
+  return (openingHours.specialDays ?? [])
+    .filter(({ date }) => {
+      const timestamp = Date.UTC(date.year, date.month - 1, date.day);
+      return timestamp >= firstDate && timestamp <= lastDate;
+    })
+    .map(({ date }) => {
+      const dateKey = getDateKey(date);
+      const matchingPeriods = periods.filter((period) => {
+        const periodDate = period.open.date ?? period.close?.date;
+        return periodDate && getDateKey(periodDate) === dateKey;
+      });
+      const dateLabel = new Intl.DateTimeFormat('en-CA', {
+        weekday: 'long',
+        month: 'long',
+        day: 'numeric',
+        year: 'numeric',
+        timeZone: 'UTC',
+      }).format(new Date(Date.UTC(date.year, date.month - 1, date.day)));
+
+      return {
+        holiday: 'Special hours',
+        date: dateLabel,
+        hours: matchingPeriods.length
+          ? matchingPeriods.map(formatPeriod).join(', ')
+          : 'Closed',
+      };
     });
-    const dateLabel = new Intl.DateTimeFormat('en-CA', {
-      weekday: 'long',
-      month: 'long',
-      day: 'numeric',
-      year: 'numeric',
-      timeZone: 'UTC',
-    }).format(new Date(Date.UTC(date.year, date.month - 1, date.day)));
-
-    return {
-      holiday: 'Special hours',
-      date: dateLabel,
-      hours: matchingPeriods.length
-        ? matchingPeriods.map(formatPeriod).join(', ')
-        : 'Closed',
-    };
-  });
 }
 
 const previousSnapshot = JSON.parse(await readFile(hoursFile, 'utf8'));
