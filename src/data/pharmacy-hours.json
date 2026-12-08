@@ -33,7 +33,18 @@
           "hours": "Closed"
         }
       ],
-      "specialHours": []
+      "specialHours": [
+        {
+          "holiday": "Christmas Day",
+          "date": "Friday, December 25, 2026",
+          "hours": "Closed"
+        },
+        {
+          "holiday": "New Year's Day",
+          "date": "Friday, January 1, 2027",
+          "hours": "11:00 AM - 3:00 PM"
+        }
+      ]
     },
     "goreway": {
       "placeId": "ChIJKyPTufI7K4gReCF-aHc_3F0",
@@ -67,7 +78,18 @@
           "hours": "10:00 AM – 2:00 PM"
         }
       ],
-      "specialHours": []
+      "specialHours": [
+        {
+          "holiday": "Christmas Day",
+          "date": "Friday, December 25, 2026",
+          "hours": "Closed"
+        },
+        {
+          "holiday": "New Year's Day",
+          "date": "Friday, January 1, 2027",
+          "hours": "11:00 AM - 3:00 PM"
+        }
+      ]
     }
   }
 }
