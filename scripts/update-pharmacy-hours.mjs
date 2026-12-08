@@ -2,7 +2,7 @@ import { readFile, rename, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
 const hoursFile = fileURLToPath(new URL('../src/data/pharmacy-hours.json', import.meta.url));
-const overridesFile = fileURLToPath(new URL('./holiday-overrides.json', import.meta.url));
+const overridesFile = fileURLToPath(new URL('../src/data/holiday-overrides.json', import.meta.url));
 const apiKey = process.env.VITE_GOOGLE_PLACES_API_KEY;
 
 if (!apiKey) {
