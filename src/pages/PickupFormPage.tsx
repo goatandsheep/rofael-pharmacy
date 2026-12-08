@@ -1,40 +1,44 @@
 import { AlertCircle, CheckCircle, Clock, Send } from 'lucide-react';
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
+
+import TurnstileWidget, { type TurnstileWidgetHandle } from '../components/TurnstileWidget';
+import { getPharmacyConfig } from '../config/pharmacy';
 
 interface FormData {
-  firstName: string;
-  lastName: string;
+  fullName: string;
   phoneNumber: string;
   email: string;
   rxNumber: string;
   pickupTime: string;
   message: string;
+  hp_field: string;
 }
 
 const PickupFormPage: React.FC = () => {
+  const pharmacy = getPharmacyConfig(window.location.hostname);
   const [formData, setFormData] = useState<FormData>({
-    firstName: '',
-    lastName: '',
+    fullName: '',
     phoneNumber: '',
     email: '',
     rxNumber: '',
     pickupTime: '',
-    message: ''
+    message: '',
+    hp_field: '',
   });
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<'idle' | 'success' | 'error'>('idle');
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [captchaError, setCaptchaError] = useState(false);
   const [errors, setErrors] = useState<Partial<FormData>>({});
+  const formRef = useRef<HTMLFormElement>(null);
+  const turnstileRef = useRef<TurnstileWidgetHandle | null>(null);
 
-  const validateForm = (): boolean => {
+  const validateForm = (): keyof FormData | undefined => {
     const newErrors: Partial<FormData> = {};
 
-    if (!formData.firstName.trim()) {
-      newErrors.firstName = 'First name is required';
-    }
-
-    if (!formData.lastName.trim()) {
-      newErrors.lastName = 'Last name is required';
+    if (!formData.fullName.trim()) {
+      newErrors.fullName = 'Full name is required';
     }
 
     if (!formData.phoneNumber.trim()) {
@@ -58,18 +62,21 @@ const PickupFormPage: React.FC = () => {
     }
 
     setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
+    return (['fullName', 'phoneNumber', 'email', 'rxNumber', 'pickupTime'] as const)
+      .find((field) => Boolean(newErrors[field]));
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
-    console.log('value', value)
 
     // Special handling for phone number - only allow digits and limit to 10
     if (name === 'phoneNumber') {
       const digitsOnly = value.replace(/\D/g, '');
       if (digitsOnly.length <= 10) {
         setFormData(prev => ({ ...prev, [name]: digitsOnly }));
+        if (errors.phoneNumber) {
+          setErrors(prev => ({ ...prev, phoneNumber: undefined }));
+        }
       }
       return;
     }
@@ -82,10 +89,27 @@ const PickupFormPage: React.FC = () => {
     }
   };
 
+  const handleTurnstileTokenChange = (token: string) => {
+    setTurnstileToken(token);
+    if (token) {
+      setCaptchaError(false);
+    }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (!validateForm()) {
+    const firstInvalidField = validateForm();
+    if (firstInvalidField) {
+      requestAnimationFrame(() => {
+        formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
+      });
+      return;
+    }
+
+    if (!turnstileToken) {
+      setCaptchaError(true);
+      requestAnimationFrame(() => turnstileRef.current?.focus());
       return;
     }
 
@@ -100,22 +124,23 @@ const PickupFormPage: React.FC = () => {
         },
         body: JSON.stringify({
           ...formData,
+          turnstileToken,
           phoneNumber: `+1${formData.phoneNumber}`, // Add +1 prefix for submission
           timestamp: new Date().toISOString(),
-          source: 'Goreway Medical Pharmacy Website'
+          source: `${pharmacy.name} Website`
         }),
       });
 
       if (response.ok) {
         setSubmitStatus('success');
         setFormData({
-          firstName: '',
-          lastName: '',
+          fullName: '',
           phoneNumber: '',
           email: '',
           rxNumber: '',
           pickupTime: '',
-          message: ''
+          message: '',
+          hp_field: '',
         });
       } else {
         setSubmitStatus('error');
@@ -125,6 +150,7 @@ const PickupFormPage: React.FC = () => {
       setSubmitStatus('error');
     } finally {
       setIsSubmitting(false);
+      turnstileRef.current?.reset();
     }
   };
 
@@ -146,70 +172,53 @@ const PickupFormPage: React.FC = () => {
         <div className="max-w-2xl mx-auto">
           {/* Status Messages */}
           {submitStatus === 'success' && (
-            <div className="mb-8 p-6 bg-green-50 border border-green-200 rounded-xl flex items-center space-x-4">
+            <div role="status" aria-live="polite" aria-atomic="true" className="mb-8 p-6 bg-green-50 border border-green-200 rounded-xl flex items-center space-x-4">
               <CheckCircle className="h-8 w-8 text-green-600 flex-shrink-0" />
               <div>
-                <h3 className="text-lg font-semibold text-green-800">Form Submitted Successfully!</h3>
+                <p className="text-lg font-semibold text-green-800">Form Submitted Successfully!</p>
                 <p className="text-green-700">We've received your medication pickup request. We'll contact you shortly to confirm your pickup time.</p>
               </div>
             </div>
           )}
 
           {submitStatus === 'error' && (
-            <div className="mb-8 p-6 bg-red-50 border border-red-200 rounded-xl flex items-center space-x-4">
+            <div role="alert" className="mb-8 p-6 bg-red-50 border border-red-200 rounded-xl flex items-center space-x-4">
               <AlertCircle className="h-8 w-8 text-red-600 flex-shrink-0" />
               <div>
-                <h3 className="text-lg font-semibold text-red-800">Submission Failed</h3>
-                <p className="text-red-700">There was an error submitting your form. Please try again or call us directly at +1 (905) 671-3784.</p>
+                <p className="text-lg font-semibold text-red-800">Submission Failed</p>
+                <p className="text-red-700">There was an error submitting your form. Please try again or call us directly at {pharmacy.phone.display}.</p>
               </div>
             </div>
           )}
 
           {/* Form Card */}
           <div className="bg-white rounded-2xl shadow-xl p-8">
-            <form onSubmit={handleSubmit} className="space-y-6">
+            <form ref={formRef} noValidate onSubmit={handleSubmit} aria-busy={isSubmitting} className="space-y-6">
               {/* Personal Information */}
               <div className="space-y-6">
                 <h2 className="text-2xl font-bold text-gray-900 mb-6">Personal Information</h2>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div>
-                    <label htmlFor="firstName" className="block text-sm font-medium text-gray-700 mb-2">
-                      First Name *
-                    </label>
-                    <input
-                      type="text"
-                      id="firstName"
-                      name="firstName"
-                      value={formData.firstName}
-                      onChange={handleInputChange}
-                      placeholder="Enter your first name"
-                      className={`w-full px-4 py-3 border-2 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors duration-200 ${errors.firstName ? 'border-red-500' : 'border-gray-300'
-                        }`}
-                    />
-                    {errors.firstName && (
-                      <p className="mt-1 text-sm text-red-600">{errors.firstName}</p>
-                    )}
-                  </div>
-
-                  <div>
-                    <label htmlFor="lastName" className="block text-sm font-medium text-gray-700 mb-2">
-                      Last Name *
-                    </label>
-                    <input
-                      type="text"
-                      id="lastName"
-                      name="lastName"
-                      value={formData.lastName}
-                      onChange={handleInputChange}
-                      placeholder="Enter your last name"
-                      className={`w-full px-4 py-3 border-2 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors duration-200 ${errors.lastName ? 'border-red-500' : 'border-gray-300'
-                        }`}
-                    />
-                    {errors.lastName && (
-                      <p className="mt-1 text-sm text-red-600">{errors.lastName}</p>
-                    )}
-                  </div>
+                <div>
+                  <label htmlFor="fullName" className="block text-sm font-medium text-gray-700 mb-2">
+                    Full Name *
+                  </label>
+                  <input
+                    type="text"
+                    id="fullName"
+                    name="fullName"
+                    autoComplete="name"
+                    required
+                    aria-invalid={Boolean(errors.fullName)}
+                    aria-describedby={errors.fullName ? 'fullName-error' : undefined}
+                    value={formData.fullName}
+                    onChange={handleInputChange}
+                    placeholder="Enter your full name"
+                    className={`w-full px-4 py-3 border-2 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors duration-200 ${errors.fullName ? 'border-red-500' : 'border-gray-300'
+                      }`}
+                  />
+                  {errors.fullName && (
+                    <p id="fullName-error" className="mt-1 text-sm text-red-600">{errors.fullName}</p>
+                  )}
                 </div>
 
                 <div>
@@ -224,6 +233,9 @@ const PickupFormPage: React.FC = () => {
                       type="tel"
                       id="phoneNumber"
                       name="phoneNumber"
+                      required
+                      aria-invalid={Boolean(errors.phoneNumber)}
+                      aria-describedby={errors.phoneNumber ? 'phoneNumber-error' : undefined}
                       value={formData.phoneNumber}
                       onChange={handleInputChange}
                       placeholder="Enter your phone number"
@@ -232,7 +244,7 @@ const PickupFormPage: React.FC = () => {
                     />
                   </div>
                   {errors.phoneNumber && (
-                    <p className="mt-1 text-sm text-red-600">{errors.phoneNumber}</p>
+                    <p id="phoneNumber-error" className="mt-1 text-sm text-red-600">{errors.phoneNumber}</p>
                   )}
                 </div>
 
@@ -244,6 +256,9 @@ const PickupFormPage: React.FC = () => {
                     type="email"
                     id="email"
                     name="email"
+                    required
+                    aria-invalid={Boolean(errors.email)}
+                    aria-describedby={errors.email ? 'email-error' : undefined}
                     value={formData.email}
                     onChange={handleInputChange}
                     placeholder="Enter your email address"
@@ -251,7 +266,7 @@ const PickupFormPage: React.FC = () => {
                       }`}
                   />
                   {errors.email && (
-                    <p className="mt-1 text-sm text-red-600">{errors.email}</p>
+                    <p id="email-error" className="mt-1 text-sm text-red-600">{errors.email}</p>
                   )}
                 </div>
               </div>
@@ -268,6 +283,9 @@ const PickupFormPage: React.FC = () => {
                     type="text"
                     id="rxNumber"
                     name="rxNumber"
+                    required
+                    aria-invalid={Boolean(errors.rxNumber)}
+                    aria-describedby={errors.rxNumber ? 'rxNumber-error' : undefined}
                     value={formData.rxNumber}
                     onChange={handleInputChange}
                     placeholder="Enter the RX number shown on your prescription"
@@ -275,7 +293,7 @@ const PickupFormPage: React.FC = () => {
                       }`}
                   />
                   {errors.rxNumber && (
-                    <p className="mt-1 text-sm text-red-600">{errors.rxNumber}</p>
+                    <p id="rxNumber-error" className="mt-1 text-sm text-red-600">{errors.rxNumber}</p>
                   )}
                 </div>
 
@@ -287,6 +305,9 @@ const PickupFormPage: React.FC = () => {
                     type="text"
                     id="pickupTime"
                     name="pickupTime"
+                    required
+                    aria-invalid={Boolean(errors.pickupTime)}
+                    aria-describedby={errors.pickupTime ? 'pickupTime-error' : undefined}
                     value={formData.pickupTime}
                     onChange={handleInputChange}
                     placeholder="Enter your preferred pickup time (e.g., Today at 2 PM, Tomorrow morning)"
@@ -294,7 +315,7 @@ const PickupFormPage: React.FC = () => {
                       }`}
                   />
                   {errors.pickupTime && (
-                    <p className="mt-1 text-sm text-red-600">{errors.pickupTime}</p>
+                    <p id="pickupTime-error" className="mt-1 text-sm text-red-600">{errors.pickupTime}</p>
                   )}
                 </div>
 
@@ -312,6 +333,24 @@ const PickupFormPage: React.FC = () => {
                     className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors duration-200 resize-vertical"
                   />
                 </div>
+              </div>
+
+              <div className="hidden" aria-hidden="true">
+                <input type="text" name="hp_field" tabIndex={-1} autoComplete="off" value={formData.hp_field}
+                  onChange={handleInputChange}
+                />
+              </div>
+              <div>
+                <TurnstileWidget
+                  ref={turnstileRef}
+                  onTokenChange={handleTurnstileTokenChange}
+                  phone={pharmacy.phone}
+                />
+                {captchaError && (
+                  <p role="alert" className="mt-2 text-sm text-red-600">
+                    Please complete the security verification.
+                  </p>
+                )}
               </div>
 
               {/* Submit Button */}
@@ -341,11 +380,11 @@ const PickupFormPage: React.FC = () => {
               <div className="flex items-start space-x-4">
                 <AlertCircle className="h-6 w-6 text-blue-600 flex-shrink-0 mt-1" />
                 <div>
-                  <h3 className="font-semibold text-blue-800 mb-2">Important Information</h3>
+                  <h2 className="font-semibold text-blue-800 mb-2">Important Information</h2>
                   <ul className="text-blue-700 text-sm space-y-1">
                     <li>• We'll contact you within 1 business day to confirm your pickup time</li>
                     <li>• Please bring a valid photo ID when picking up your medication</li>
-                    <li>• For urgent requests, please call us directly at +1 (905) 671-3784</li>
+                    <li>• For urgent requests, please call us directly at {pharmacy.phone.display}</li>
                     <li>• Pickup times are subject to our operating hours</li>
                   </ul>
                 </div>

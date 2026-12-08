@@ -1,29 +1,11 @@
 import { Heart, MapPin, Phone } from 'lucide-react';
 import React from 'react';
 
+import { getPharmacyConfig } from '../config/pharmacy';
+
 const Footer: React.FC = () => {
-  const isMaltonDomain = window.location.hostname.replace(/^www\./, '') === 'maltonpharmacy.ca';
-  const pharmacyAddress = isMaltonDomain ? '6870 Goreway Dr' : '7330 Goreway Dr';
-  const pharmacyPostal = isMaltonDomain ? 'L4V 1P1' : 'L4T 4J2';
-  const pharmacyPhone = isMaltonDomain ? '+1 (905) 678-6870' : '+1 (905) 671-3784';
-  const pharmacyPhoneCompact = isMaltonDomain ? '+19056786870' : '+19056713784';
-  const pharmacyMapLink = isMaltonDomain ? 'https://maps.app.goo.gl/LLk9hmoM38muKtzYA' : 'https://maps.app.goo.gl/Ru8ESUU62a1vQzrj6';
-  const pharmacyReviewLink = isMaltonDomain ? 'https://search.google.com/local/writereview?placeid=ChIJGbPZIOg7K4gRl6pgMbWK_BY' : 'https://search.google.com/local/writereview?placeid=ChIJKyPTufI7K4gReCF-aHc_3F0';
+  const pharmacy = getPharmacyConfig(window.location.hostname);
   const currentYear = new Date().getFullYear();
-
-  const regularHoursMalton = [
-    { day: 'Sunday & Holidays', hours: 'Closed' },
-    { day: 'Monday - Thursday', hours: '9:00 AM - 8:00 PM' },
-    { day: 'Friday', hours: '9:00 AM - 6:00 PM' },
-    { day: 'Saturday', hours: '9:00 AM - 2:00 PM' },
-  ];
-  const regularHoursGoreway = [
-    { day: 'Sunday & Holidays', hours: '10:00 AM - 2:00 PM' },
-    { day: 'Monday - Friday', hours: '9:30 AM - 7:00 PM' },
-    { day: 'Saturday', hours: '9:00 AM - 3:00 PM' },
-  ];
-  const regularHours = isMaltonDomain ? regularHoursMalton : regularHoursGoreway;
-
 
   return (
     <footer className="bg-gray-900 text-white">
@@ -31,15 +13,15 @@ const Footer: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           {/* Contact Information */}
           <div>
-            <h3 className="text-xl font-bold mb-6 text-orange-400">Contact Information</h3>
+            <h2 className="text-xl font-bold mb-6 text-orange-400">Contact Information</h2>
             <div className="space-y-4">
               <div className="flex items-start space-x-3">
                 <MapPin className="h-5 w-5 text-orange-400 mt-1 flex-shrink-0" />
                 <div>
                   <p className="font-medium">Address</p>
                   <p className="text-gray-300 text-sm">
-                    {pharmacyAddress}<br />
-                    Mississauga, ON {pharmacyPostal}<br />
+                    {pharmacy.address.streetAddress}<br />
+                    {pharmacy.address.city}, {pharmacy.address.province} {pharmacy.address.postalCode}<br />
                     Canada
                   </p>
                 </div>
@@ -48,8 +30,8 @@ const Footer: React.FC = () => {
                 <Phone className="h-5 w-5 text-orange-400" />
                 <div>
                   <p className="font-medium">Phone</p>
-                  <a href={`tel:${pharmacyPhoneCompact}`} className="text-gray-300 hover:text-orange-400 transition-colors duration-200">
-                    {pharmacyPhone}
+                  <a href={`tel:${pharmacy.phone.compact}`} className="text-gray-300 hover:text-orange-400 transition-colors duration-200">
+                    {pharmacy.phone.display}
                   </a>
                 </div>
               </div>
@@ -58,10 +40,9 @@ const Footer: React.FC = () => {
 
           {/* Hours */}
           <div>
-            <h3 className="text-xl font-bold mb-6 text-orange-400">Hours of Operation</h3>
+            <h2 className="text-xl font-bold mb-6 text-orange-400">Hours of Operation</h2>
             <div className="space-y-2 text-sm">
-
-              {regularHours.map((schedule, index) => (
+              {pharmacy.weeklyHours.map((schedule, index) => (
                 <div key={index} className="flex justify-between">
                   <span className="text-gray-300">{schedule.day}</span>
                   <span>{schedule.hours}</span>
@@ -72,7 +53,7 @@ const Footer: React.FC = () => {
 
           {/* Quick Links */}
           <div>
-            <h3 className="text-xl font-bold mb-6 text-orange-400">Quick Links</h3>
+            <h2 className="text-xl font-bold mb-6 text-orange-400">Quick Links</h2>
             <div className="space-y-3">
               {/* <a href="/location" className="block text-gray-300 hover:text-orange-400 transition-colors duration-200">
                 Location & Hours
@@ -83,10 +64,10 @@ const Footer: React.FC = () => {
               <a href="/pickup-form" className="block text-gray-300 hover:text-orange-400 transition-colors duration-200">
                 Medication Pickup Form
               </a>
-              <a href={pharmacyMapLink} target="_blank" rel="noopener noreferrer" className="block text-gray-300 hover:text-orange-400 transition-colors duration-200">
+              <a href={pharmacy.mapUrl} target="_blank" rel="noopener noreferrer" className="block text-gray-300 hover:text-orange-400 transition-colors duration-200">
                 Get Directions
               </a>
-              <a href={pharmacyReviewLink} target="_blank" rel="noopener noreferrer" className="block text-gray-300 hover:text-orange-400 transition-colors duration-200">
+              <a href={pharmacy.reviewUrl} target="_blank" rel="noopener noreferrer" className="block text-gray-300 hover:text-orange-400 transition-colors duration-200">
                 Leave a review
               </a>
             </div>

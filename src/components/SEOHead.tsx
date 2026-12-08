@@ -2,35 +2,44 @@ import React from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useLocation } from 'react-router-dom';
 
+import { getPharmacyConfig } from '../config/pharmacy';
+
 const SEOHead: React.FC = () => {
   const location = useLocation();
+  const pharmacy = getPharmacyConfig(window.location.hostname);
+  const siteUrl = window.location.origin;
 
   const getPageMeta = () => {
     switch (location.pathname) {
       case '/':
         return {
-          title: 'Goreway Medical Pharmacy | Your Trusted Community Pharmacy in Mississauga',
-          description: 'Goreway Medical Pharmacy in Mississauga offers comprehensive pharmaceutical services, medication pickup, and personalized healthcare solutions. Visit us at 7330 Goreway Dr.',
+          title: `${pharmacy.name} | Your Trusted Community Pharmacy in Mississauga`,
+          description: `${pharmacy.name} in Mississauga offers comprehensive pharmaceutical services, medication pickup, and personalized healthcare solutions. Visit us at ${pharmacy.address.streetAddress}.`,
         };
       case '/location':
         return {
-          title: 'Location & Hours | Goreway Medical Pharmacy Mississauga',
-          description: 'Visit Goreway Medical Pharmacy at 7330 Goreway Dr, Mississauga. Find our hours, directions, and holiday schedules for convenient medication pickup.',
+          title: `Location & Hours | ${pharmacy.name} Mississauga`,
+          description: `Visit ${pharmacy.name} at ${pharmacy.address.streetAddress}, Mississauga. Find our hours, directions, and holiday schedules for convenient medication pickup.`,
         };
       case '/services':
         return {
-          title: 'Pharmacy Services | Goreway Medical Pharmacy',
-          description: 'Comprehensive pharmacy services including prescription dispensing, medication reviews, diabetes support, and specialized senior care at Goreway Medical Pharmacy.',
+          title: `Pharmacy Services | ${pharmacy.name}`,
+          description: `Comprehensive pharmacy services including prescription dispensing, medication reviews, diabetes support, and specialized senior care at ${pharmacy.name}.`,
         };
       case '/pickup-form':
         return {
-          title: 'Medication Pickup Form | Goreway Medical Pharmacy',
-          description: 'Schedule your medication pickup at Goreway Medical Pharmacy. Complete our simple form to arrange convenient prescription collection.',
+          title: `Medication Pickup Form | ${pharmacy.name}`,
+          description: `Schedule your medication pickup at ${pharmacy.name}. Complete our simple form to arrange convenient prescription collection.`,
+        };
+      case '/prescription-transfer':
+        return {
+          title: `Prescription Transfer | ${pharmacy.name}`,
+          description: `Request a prescription transfer to ${pharmacy.name}. Provide your contact and previous pharmacy details and our team will follow up.`,
         };
       default:
         return {
-          title: 'Goreway Medical Pharmacy | Your Trusted Community Pharmacy',
-          description: 'Professional pharmacy services in Mississauga, Ontario.',
+          title: `${pharmacy.name} | Your Trusted Community Pharmacy`,
+          description: `Professional pharmacy services in ${pharmacy.address.city}, ${pharmacy.address.province}.`,
         };
     }
   };
@@ -40,33 +49,25 @@ const SEOHead: React.FC = () => {
   const structuredData = {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
-    "@id": "https://maltonpharmacy.ca/#business",
-    "name": "Goreway Medical Pharmacy",
+    "@id": `${siteUrl}/#business`,
+    "name": pharmacy.name,
     "address": {
       "@type": "PostalAddress",
-      "streetAddress": "7330 Goreway Dr",
-      "addressLocality": "Mississauga",
-      "addressRegion": "ON",
-      "postalCode": "L4T 4J2",
-      "addressCountry": "CA"
+      "streetAddress": pharmacy.address.streetAddress,
+      "addressLocality": pharmacy.address.city,
+      "addressRegion": pharmacy.address.province,
+      "postalCode": pharmacy.address.postalCode,
+      "addressCountry": pharmacy.address.country
     },
-    "telephone": "+19056713784",
-    "url": "https://maltonpharmacy.ca",
-    "openingHours": [
-      "Su 10:00-14:00",
-      "Mo 09:30-19:00",
-      "Tu 09:30-19:00",
-      "We 09:30-19:00",
-      "Th 09:30-19:00",
-      "Fr 09:30-19:00",
-      "Sa 09:00-15:00"
-    ],
+    "telephone": pharmacy.phone.compact,
+    "url": siteUrl,
+    "openingHours": pharmacy.structuredHours,
     "priceRange": "$$",
-    "image": "https://maltonpharmacy.ca/images/goreway.png",
+    "image": `${siteUrl}/images/${pharmacy.logoFile}`,
     "geo": {
       "@type": "GeoCoordinates",
-      "latitude": 43.71988757097855,
-      "longitude": -79.6434306877561
+      "latitude": pharmacy.coordinates.latitude,
+      "longitude": pharmacy.coordinates.longitude
     }
   };
 
@@ -80,12 +81,12 @@ const SEOHead: React.FC = () => {
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />
       <meta property="og:type" content="website" />
-      <meta property="og:url" content={`https://maltonpharmacy.ca${location.pathname}`} />
+      <meta property="og:url" content={`${siteUrl}${location.pathname}`} />
       <meta property="og:locale" content="en_CA" />
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={title} />
       <meta name="twitter:description" content={description} />
-      <link rel="canonical" href={`https://maltonpharmacy.ca${location.pathname}`} />
+      <link rel="canonical" href={`${siteUrl}${location.pathname}`} />
       <script type="application/ld+json">
         {JSON.stringify(structuredData)}
       </script>

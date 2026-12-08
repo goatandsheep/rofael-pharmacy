@@ -1,7 +1,5 @@
 @import url('https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,300;1,400;1,500;1,600;1,700;1,800&display=swap');
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
 
 @layer base {
   html {
@@ -55,30 +53,6 @@
 
   ::-webkit-scrollbar-thumb:hover {
     background: #94a3b8;
-  }
-}
-
-@layer components {
-
-  /* Custom component styles */
-  .btn-primary {
-    @apply bg-gradient-to-r from-orange-500 to-orange-600 text-white px-6 py-3 rounded-lg font-semibold transition-all duration-200 hover:from-orange-600 hover:to-orange-700 hover:shadow-lg transform hover:-translate-y-1;
-  }
-
-  .btn-secondary {
-    @apply border-2 border-blue-600 text-blue-600 px-6 py-3 rounded-lg font-semibold transition-all duration-200 hover:bg-blue-600 hover:text-white hover:shadow-lg transform hover:-translate-y-1;
-  }
-
-  .card {
-    @apply bg-white rounded-xl shadow-lg p-6 hover:shadow-xl transition-shadow duration-300;
-  }
-
-  .section-padding {
-    @apply py-16 lg:py-20;
-  }
-
-  .container-custom {
-    @apply container mx-auto px-4 max-w-7xl;
   }
 }
 

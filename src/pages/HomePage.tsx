@@ -1,8 +1,12 @@
-import { ChevronRight, Clock, Heart, Pill, Shield, Star, Users } from 'lucide-react';
+import { ChevronRight, Clock, Pill, Shield, Star, Users } from 'lucide-react';
 import React from 'react';
 import { Link } from 'react-router-dom';
 
+import { getPharmacyConfig } from '../config/pharmacy';
+
 const HomePage: React.FC = () => {
+  const pharmacy = getPharmacyConfig(window.location.hostname);
+
   const features = [
     {
       icon: <Pill className="h-8 w-8 text-orange-500" />,
@@ -27,7 +31,7 @@ const HomePage: React.FC = () => {
   ];
 
   const stats = [
-    { number: "15+", label: "Years of Service" },
+    { number: "35+", label: "Years of Service" },
     { number: "5000+", label: "Patients Served" },
     { number: "99%", label: "Customer Satisfaction" },
     { number: "7", label: "Days a Week" }
@@ -70,9 +74,11 @@ const HomePage: React.FC = () => {
 
               <div className="flex items-center space-x-6 pt-4">
                 <div className="flex items-center space-x-1">
-                  {[...Array(5)].map((_, i) => (
-                    <Star key={i} className="h-5 w-5 fill-current text-yellow-400" />
-                  ))}
+                  <span role="img" aria-label="5 out of 5 stars" className="inline-flex items-center gap-1">
+                    {[...Array(5)].map((_, i) => (
+                      <Star key={i} className="h-5 w-5 fill-current text-yellow-400" />
+                    ))}
+                  </span>
                 </div>
                 <p className="text-gray-600 font-medium">Trusted by thousands of patients</p>
               </div>
@@ -83,7 +89,7 @@ const HomePage: React.FC = () => {
                 {/* https://images.pexels.com/photos/5207116/pexels-photo-5207116.jpeg */}
                 <img
                   src={`${import.meta.env.BASE_URL}images/goreway-staff.jpg`}
-                  alt="Professional pharmacy interior with modern design"
+                  alt="Pharmacist preparing a prescription at the pharmacy counter"
                   className="w-full h-96 lg:h-[500px] object-cover"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/20 to-transparent"></div>
@@ -93,9 +99,9 @@ const HomePage: React.FC = () => {
               {/* <div className="absolute -top-4 -right-4 bg-white rounded-full p-4 shadow-lg">
                 <Award className="h-8 w-8 text-orange-500" />
               </div> */}
-              <div className="absolute -bottom-4 -left-4 bg-white rounded-full p-4 shadow-lg">
+              {/* <div className="absolute -bottom-4 -left-4 bg-white rounded-full p-4 shadow-lg">
                 <Heart className="h-8 w-8 text-red-500" />
-              </div>
+              </div> */}
             </div>
           </div>
         </div>
@@ -124,7 +130,7 @@ const HomePage: React.FC = () => {
         <div className="container mx-auto px-4">
           <div className="text-center mb-16">
             <h2 className="text-4xl font-bold text-gray-900 mb-4">
-              Why Choose Goreway Medical Pharmacy?
+              Why Choose {pharmacy.name}?
             </h2>
             <p className="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
               We combine professional expertise with personalized care to provide exceptional pharmacy services that put your health and well-being first.
@@ -157,7 +163,7 @@ const HomePage: React.FC = () => {
               Ready to Experience Better Pharmacy Care?
             </h2>
             <p className="text-xl mb-8 opacity-90">
-              Join thousands of satisfied patients who trust Goreway Medical Pharmacy for their healthcare needs. Schedule your medication pickup today or visit us to learn more about our comprehensive services.
+              Join thousands of satisfied patients who trust {pharmacy.name} for their healthcare needs. Schedule your medication pickup today or visit us to learn more about our comprehensive services.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link
