@@ -1,6 +1,7 @@
 import { Calendar, Clock, ExternalLink, MapPin, Phone } from 'lucide-react';
 import React from 'react';
 
+import PageHero from '../components/PageHero';
 import { getPharmacyConfig } from '../config/pharmacy';
 
 const LocationPage: React.FC = () => {
@@ -22,18 +23,12 @@ const LocationPage: React.FC = () => {
   ];
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Header Section */}
-      <section className="bg-gradient-to-r from-blue-600 to-blue-700 text-white py-16">
-        <div className="container mx-auto px-4">
-          <div className="text-center">
-            <h1 className="text-4xl lg:text-5xl font-bold mb-6">Location & Hours</h1>
-            <p className="text-xl opacity-90 max-w-3xl mx-auto">
-              Conveniently located in Mississauga with extended hours to serve you better.
-              Find us easily with our detailed location information and current operating hours.
-            </p>
-          </div>
-        </div>
-      </section>
+      <PageHero
+        title="Location & Hours"
+        description="Conveniently located in Mississauga with extended hours to serve you better. Find us easily with our detailed location information and current operating hours."
+        imageSrc="/images/location-hours.jpg"
+        imagePosition="center 45%"
+      />
 
       <div className="container mx-auto px-4 py-16">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">

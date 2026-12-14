@@ -1,117 +1,183 @@
-import { Award, Clock, FileText, Heart, Home, HouseArrowLeft, Pill, PillBottle, Shield, Stethoscope, UserGroup, Users } from 'lucide-react';
+import { Clock, Heart, HouseArrowLeft, Pill, PillBottle, Stethoscope, Users } from 'lucide-react';
 import React from 'react';
+import { Helmet } from 'react-helmet-async';
 import { Link } from 'react-router-dom';
 
-import { getPharmacyConfig } from '../config/pharmacy';
+import PageHero from '../components/PageHero';
+import { getPharmacyConfig, getPharmacyServices } from '../config/pharmacy';
+
+const serviceDescriptions: Record<string, string> = {
+  'Prescription dispensing': 'Professional prescription dispensing with medication checks, interaction screening, and clear instructions for safe and effective use.',
+  'Medication reviews': 'Comprehensive medication reviews to identify interactions, reduce duplication, and help patients get the most from their treatment.',
+  'Patient counseling / medication consultations': 'One-on-one counseling about medication use, possible side effects, dosing, storage, and questions about your treatment plan.',
+  'Medication synchronization': 'Coordinate refill dates so eligible prescriptions can be prepared together for a simpler and more predictable pickup schedule.',
+  'Blister packs / compliance packaging': 'Customized blister packs and compliance packaging that organize doses by day and time for easier medication management.',
+  'Home delivery': 'Convenient home delivery options for eligible prescriptions and pharmacy products when travel to the pharmacy is difficult.',
+  'Home visits': 'In-home pharmacy support for patients who need help with medication management, education, or access to pharmaceutical care.',
+  'Blood pressure monitoring': 'Blood pressure checks and counseling to help patients understand readings and discuss next steps with their healthcare team.',
+  'Diabetes support / monitoring': 'Diabetes support including blood glucose monitoring guidance, medication education, and ongoing help with self-management.',
+  'Chronic disease management': 'Ongoing pharmacist support for chronic conditions, including medication review, adherence planning, and healthcare-team coordination.',
+  'Medication therapy management': 'Structured medication therapy management to review all medicines, address concerns, and optimize treatment outcomes.',
+  'Wound care': 'Pharmacist guidance on wound-care products, appropriate dressing selection, and when to seek medical attention.',
+  'Travel health consultations': 'Travel health consultations covering routine medicines, travel-related health considerations, and destination-specific questions.',
+  'Smoking cessation support': 'Personalized smoking cessation guidance, medication options, and ongoing encouragement to support a quit plan.',
+  'Compounding': 'Customized compounded medications prepared when a commercially available product does not meet a patient’s specific needs.',
+  'Pharmacist prescribing': 'Assessment and prescribing for eligible conditions under applicable provincial regulations.',
+  'Minor ailment assessments': 'Pharmacist assessment and treatment recommendations for eligible minor ailments, when appropriate.',
+  'COVID-19 testing': 'COVID-19 testing services with guidance on eligibility, collection, and next steps.',
+  'Health monitoring': 'Regular health monitoring services including blood pressure checks, diabetes support, and tracking of key health indicators.',
+  'Clinical services': 'Clinical pharmacy services including medication therapy management, chronic disease support, and collaboration with healthcare providers.',
+  'Injection training': 'Hands-on instruction for safe injection techniques, including preparation, administration, sharps disposal, and follow-up questions.',
+  'Inhaler technique training': 'Demonstrations and coaching to help patients use inhalers correctly and receive the full benefit of their medication.',
+  'Ontario Drug Benefit / senior coverage assistance': 'Help understanding Ontario Drug Benefit eligibility, senior coverage, co-payment applications, and related pharmacy questions.',
+  'Financial assistance / drug coverage support': 'Assistance with drug coverage programs, insurance claims, and options for reducing medication costs.',
+  'Psychogeriatric support': 'Specialized medication support for seniors with mental health conditions, including family education and medication management.',
+  'Effective medication administration support': 'Training and support for medication administration techniques, including injection and inhaler use.',
+  'Vaccinations': 'Vaccination services including flu, COVID-19, and other available vaccines, subject to eligibility and current availability.',
+};
+
+const coreServiceNames = [
+  'Prescription dispensing',
+  'Medication reviews',
+  'Patient counseling / medication consultations',
+  'Medication synchronization',
+  'Blister packs / compliance packaging',
+  'Home delivery',
+  'Home visits',
+  'Blood pressure monitoring',
+  'Diabetes support / monitoring',
+  'Chronic disease management',
+  'Medication therapy management',
+  'Wound care',
+  'Travel health consultations',
+  'Smoking cessation support',
+  'Compounding',
+  'Pharmacist prescribing',
+  'Minor ailment assessments',
+  'COVID-19 testing',
+  'Health monitoring',
+  'Clinical services',
+];
+
+const specialtyServiceNames = [
+  'Injection training',
+  'Inhaler technique training',
+  'Ontario Drug Benefit / senior coverage assistance',
+  'Financial assistance / drug coverage support',
+  'Psychogeriatric support',
+  'Effective medication administration support',
+  'Vaccinations',
+];
+
+const onlineServiceNames = [
+  'Medication pickup / refill requests',
+  'Prescription transfers',
+];
 
 const ServicesPage: React.FC = () => {
   const pharmacy = getPharmacyConfig(window.location.hostname);
 
+  const domainServices = getPharmacyServices(pharmacy.domain)
+    .filter((service) => service !== 'Other');
+
   const onlineServices = [
     {
       icon: <PillBottle aria-hidden="true" className="h-8 w-8 text-orange-500" />,
-      title: 'Medication Pickup',
+      title: 'Medication pickup / refill requests',
       description: 'Schedule a prescription refill to be prepared for pickup at the pharmacy.',
       href: '/pickup-form',
       action: 'Schedule a pickup',
     },
     {
       icon: <HouseArrowLeft aria-hidden="true" className="h-8 w-8 text-blue-600" />,
-      title: 'Prescription Transfer',
+      title: 'Prescription transfers',
       description: 'Request a prescription transfer from your previous pharmacy to our team.',
       href: '/prescription-transfer',
       action: 'Request a transfer',
     },
-  ];
+  ].filter((service) => (
+    onlineServiceNames.includes(service.title)
+    && domainServices.includes(service.title)
+  ));
 
-  const services = [
-    {
+  const services = domainServices
+    .filter((service) => coreServiceNames.includes(service))
+    .map((title) => ({
       icon: <Pill className="h-8 w-8 text-orange-500" />,
-      title: "Prescription Dispensing",
-      description: "Professional dispensing of all prescription medications with thorough consultation and drug interaction screening to ensure your safety and optimal treatment outcomes."
-    },
+      title,
+      description: serviceDescriptions[title],
+    }));
+
+  const faqItems = [
     {
-      icon: <Heart className="h-8 w-8 text-red-500" />,
-      title: "Medication Reviews",
-      description: "Comprehensive medication reviews with our pharmacists to optimize your treatment plan, identify potential interactions, and ensure you're getting the most from your medications."
+      question: `What pharmacy services are available at ${pharmacy.name}?`,
+      answer: `Available services include ${domainServices.join(', ')}. Service availability and eligibility may vary, so call ${pharmacy.phone.display} to confirm details.`,
     },
+    ...(domainServices.includes('Medication pickup / refill requests')
+      ? [{
+          question: 'How do I request a medication pickup?',
+          answer: `Use the medication pickup form to provide your prescription details and preferred pickup time. ${pharmacy.name} will contact you to confirm the request.`,
+        }]
+      : []),
+    ...(domainServices.includes('Prescription transfers')
+      ? [{
+          question: 'How do I transfer a prescription?',
+          answer: `Use the prescription transfer form to provide your contact details and previous pharmacy information. ${pharmacy.name} will contact you after the request is received.`,
+        }]
+      : []),
     {
-      icon: <Users className="h-8 w-8 text-blue-600" />,
-      title: "Patient Counseling",
-      description: "One-on-one consultations to help you understand your medications, proper usage techniques, potential side effects, and answer any questions you may have."
+      question: `Where is ${pharmacy.name} located and when is it open?`,
+      answer: `${pharmacy.name} is located at ${pharmacy.address.streetAddress}, ${pharmacy.address.city}, ${pharmacy.address.province} ${pharmacy.address.postalCode}. Current hours are available on the Location & Hours page.`,
     },
-    {
-      icon: <Shield className="h-8 w-8 text-green-600" />,
-      title: "Health Monitoring",
-      description: "Regular health monitoring services including blood pressure checks, diabetes management support, and tracking of vital health indicators."
-    },
-    {
-      icon: <FileText className="h-8 w-8 text-purple-600" />,
-      title: "Customized Packaging",
-      description: "Specialized packaging solutions including blister packs and multi-dose packaging to help you manage complex medication regimens safely and effectively."
-    },
-    {
-      icon: <Home className="h-8 w-8 text-orange-600" />,
-      title: "Home Visits",
-      description: "Convenient home visit services for patients who have difficulty visiting the pharmacy, ensuring continuous access to pharmaceutical care and consultation."
-    },
-    {
-      icon: <Stethoscope className="h-8 w-8 text-blue-500" />,
-      title: "Diabetes Support",
-      description: "Specialized diabetes care including blood glucose monitoring, insulin management, dietary guidance, and ongoing support for optimal diabetes management."
-    },
-    {
-      icon: <Award className="h-8 w-8 text-yellow-600" />,
-      title: "Clinical Services",
-      description: "Advanced clinical services including medication therapy management, chronic disease management, and collaboration with healthcare providers for comprehensive care."
-    }
   ];
 
-  const specialtyServices = [
-    {
-      title: "Psychogeriatric Support",
-      description: "Specialized pharmaceutical care for seniors with mental health conditions, including medication management and family support services."
-    },
-    {
-      title: "Financial Support Programs",
-      description: "Assistance with drug coverage programs, insurance claims, and connecting patients with financial aid programs to ensure affordable access to medications."
-    },
-    {
-      title: "Effective Medication Administration",
-      description: "Training and support for proper medication administration techniques, including injection training and inhaler technique optimization."
-    },
-    {
-      title: "Vaccination Services",
-      description: "We offer a range of vaccinations, including COVID-19 shots, flu shots, and other available vaccines. Contact our pharmacy team to ask about availability and eligibility."
-    }
-  ];
+  const faqStructuredData = {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqItems.map((item) => ({
+      '@type': 'Question',
+      name: item.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.answer,
+      },
+    })),
+  };
+
+  const specialtyServices = domainServices
+    .filter((service) => specialtyServiceNames.includes(service))
+    .map((title) => ({
+      icon: <Stethoscope className="h-8 w-8 text-blue-600" />,
+      title,
+      description: serviceDescriptions[title],
+    }));
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* Header Section */}
-      <section className="bg-gradient-to-r from-orange-500 to-orange-600 text-white py-16">
-        <div className="container mx-auto px-4">
-          <div className="text-center">
-            <h1 className="text-4xl lg:text-5xl font-bold mb-6">Our Pharmacy Services</h1>
-            <p className="text-xl opacity-90 max-w-3xl mx-auto leading-relaxed">
-              Comprehensive pharmaceutical care tailored to your unique health needs. We combine professional expertise
-              with personalized attention to deliver exceptional healthcare services to our community.
-            </p>
-          </div>
-        </div>
-      </section>
+      <Helmet>
+        <script type="application/ld+json">
+          {JSON.stringify(faqStructuredData)}
+        </script>
+      </Helmet>
+      <PageHero
+        title="Our Pharmacy Services"
+        description="Comprehensive pharmaceutical care tailored to your unique health needs. We combine professional expertise with personalized attention to deliver exceptional healthcare services to our community."
+        imageSrc="/images/pharmacy-services.jpg"
+        imagePosition="center 60%"
+        tone="orange"
+      />
 
       <div className="container mx-auto px-4 py-16">
         {/* Online Services */}
-        <section className="mb-20">
+        <section className="mb-20" aria-labelledby="online-services-heading">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-gray-900 mb-4">Online Services</h2>
+            <h2 id="online-services-heading" className="text-3xl font-bold text-gray-900 mb-4">Online Services</h2>
             <p className="text-lg text-gray-600 max-w-2xl mx-auto">
               Conveniently request prescription services online.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8" aria-label="Online pharmacy services">
             {onlineServices.map((service) => (
               <Link
                 key={service.title}
@@ -132,15 +198,15 @@ const ServicesPage: React.FC = () => {
         </section>
 
         {/* Core Services */}
-        <section className="mb-20">
+        <section className="mb-20" aria-labelledby="core-services-heading">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-gray-900 mb-4">Core Pharmacy Services</h2>
+            <h2 id="core-services-heading" className="text-3xl font-bold text-gray-900 mb-4">Core Pharmacy Services</h2>
             <p className="text-lg text-gray-600 max-w-2xl mx-auto">
               Essential pharmaceutical services designed to support your health and well-being at every stage of life.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" aria-label="Core pharmacy services">
             {services.map((service, index) => (
               <div key={index} className="bg-white rounded-xl shadow-lg p-8 hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2">
                 <div className="flex items-center space-x-4 mb-4">
@@ -156,36 +222,45 @@ const ServicesPage: React.FC = () => {
         </section>
 
         {/* Specialty Services */}
-        <section className="mb-20">
+        <section className="mb-20" aria-labelledby="specialty-services-heading">
           <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold text-gray-900 mb-4">Specialty Services</h2>
+            <h2 id="specialty-services-heading" className="text-3xl font-bold text-gray-900 mb-4">Specialty Services</h2>
             <p className="text-lg text-gray-600 max-w-2xl mx-auto">
               Advanced pharmaceutical care services for specialized health conditions and unique patient needs.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-8" aria-label="Specialty pharmacy services">
             {specialtyServices.map((service, index) => (
               <div key={index} className="bg-white rounded-xl shadow-lg p-8 border-l-4 border-blue-500">
-                <h3 className="text-xl font-bold text-gray-900 mb-4">{service.title}</h3>
-                <p className="text-gray-600 leading-relaxed">
-                  {service.description}
-                  {service.title === 'Vaccination Services' && pharmacy.vaccinationReferralUrl && (
-                    <>
-                      {' '}Vaccination services are not available on-site. Please see the nearby sister store{' '}
-                      <a
-                        href={pharmacy.vaccinationReferralUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-blue-600 underline"
-                      >
-                        Goreway Pharmacy
-                      </a>{' '}
-                      for vaccination services.
-                    </>
-                  )}
-                </p>
+                <div className="flex items-center space-x-4 mb-4">
+                  <div className="p-3 bg-gray-50 rounded-lg">
+                    {service.icon}
+                  </div>
+                  <h3 className="text-xl font-bold text-gray-900">{service.title}</h3>
+                </div>
+                <p className="text-gray-600 leading-relaxed">{service.description}</p>
               </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="mb-20" aria-labelledby="pharmacy-service-faq-heading">
+          <div className="text-center mb-12">
+            <h2 id="pharmacy-service-faq-heading" className="text-3xl font-bold text-gray-900 mb-4">
+              Pharmacy Services FAQ
+            </h2>
+            <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+              Common questions about services, eligibility, requests, and local availability.
+            </p>
+          </div>
+
+          <div className="max-w-4xl mx-auto space-y-6">
+            {faqItems.map((item) => (
+              <article key={item.question} className="bg-white rounded-xl shadow-lg p-8">
+                <h3 className="text-xl font-bold text-gray-900 mb-3">{item.question}</h3>
+                <p className="text-gray-600 leading-relaxed">{item.answer}</p>
+              </article>
             ))}
           </div>
         </section>
@@ -225,49 +300,6 @@ const ServicesPage: React.FC = () => {
         </section>
       </div>
 
-      {/* Seniors Resources Section */}
-      <section className="bg-gradient-to-r from-green-50 to-blue-50 py-16 border-t-4 border-green-500">
-        <div className="container mx-auto px-4">
-          <div className="bg-white rounded-2xl shadow-xl p-12 max-w-4xl mx-auto text-center">
-            <h2 className="text-3xl font-bold text-gray-900 mb-8 text-center">
-              IMPORTANT RESOURCES FOR SENIORS
-            </h2>
-
-            <div className="space-y-6 text-lg text-gray-700 leading-relaxed">
-              <p>
-                Once you turn 65, you automatically qualify to have your eligible prescription drug costs covered
-                through the Ontario Drug Benefit (ODB) program. Your ODB coverage starts on the first day of the
-                month after your 65th birthday, if you live in Ontario and have a valid Health Card.
-              </p>
-
-              <div className="flex justify-center my-8">
-                <a
-                  href="https://forms.ontariodrugbenefit.ca/portal/EFormUpdate.aspx?usid=49d4acd0-e66d-4b67-87e4-920902e98c42&eFormId=600a8fe9-059f-4688-a358-3e9af217b5bc&DomainID=e98ae7fc-3a6c-42aa-8845-b6b165a4dd9c"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group bg-red-600 hover:bg-red-700 text-white p-6 rounded-xl transition-all duration-300 transform hover:scale-105 hover:shadow-xl flex items-center space-x-4"
-                >
-                  <UserGroup className="h-12 w-12" />
-                  <div className="text-left">
-                    <div className="text-xl font-bold">Ontario Drug Benefit</div>
-                    <div className="text-red-100">Co-Payment Application</div>
-                  </div>
-                </a>
-              </div>
-
-              <p className="font-semibold text-gray-900">
-                Fill out the Co-Payment Application for Seniors.
-              </p>
-            </div>
-
-            <div className="mt-8 p-6 bg-green-50 rounded-lg border border-green-200">
-              <p className="text-green-800 font-medium">
-                <strong>Need Help?</strong> Our pharmacy team is here to assist you with ODB applications and answer any questions about senior drug benefits.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
     </div>
   );
 };

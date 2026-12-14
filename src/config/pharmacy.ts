@@ -1,4 +1,5 @@
 import hoursSnapshot from '../data/pharmacy-hours.json';
+import pharmacyServicesSnapshot from '../data/pharmacy-services.json';
 
 interface RegularHours {
   day: string;
@@ -57,6 +58,8 @@ interface HoursSnapshot {
 }
 
 const pharmacyHours = hoursSnapshot as HoursSnapshot;
+const pharmacyServices = pharmacyServicesSnapshot as Record<string, readonly string[]>;
+const defaultServicesDomain = 'gorewaypharmacy.ca';
 
 const pharmacyProfiles = {
   malton: {
@@ -122,6 +125,12 @@ const pharmacyProfiles = {
 
 export const DEV_PHARMACY_LOCATION_STORAGE_KEY = 'rofael-dev-pharmacy-location';
 export const pharmacyLocationOptions = Object.values(pharmacyProfiles).map(({ id, name }) => ({ id, name }));
+
+export function getPharmacyServices(domain: string): readonly string[] {
+  return pharmacyServices[domain]
+    ?? pharmacyServices[defaultServicesDomain]
+    ?? [];
+}
 
 function withHours(profile: BasePharmacyProfile): PharmacyProfile {
   const savedHours = pharmacyHours.locations[profile.id];
