@@ -1,4 +1,5 @@
 import hoursSnapshot from '../data/pharmacy-hours.json';
+import pharmacyServicesSnapshot from '../data/pharmacy-services.json';
 
 interface RegularHours {
   day: string;
@@ -16,7 +17,7 @@ type HoursSource = 'fallback' | 'google';
 
 interface BasePharmacyProfile {
   id: PharmacyId;
-  domains: readonly string[];
+  domain: string;
   name: string;
   logoFile: string;
   address: {
@@ -57,11 +58,13 @@ interface HoursSnapshot {
 }
 
 const pharmacyHours = hoursSnapshot as HoursSnapshot;
+const pharmacyServices = pharmacyServicesSnapshot as Record<string, readonly string[]>;
+const defaultServicesDomain = 'gorewaypharmacy.ca';
 
 const pharmacyProfiles = {
   malton: {
     id: 'malton',
-    domains: ['maltonpharmacy.ca'],
+    domain: 'maltonpharmacy.ca',
     name: 'Malton Pharmacy',
     logoFile: 'malton.png',
     address: {
@@ -91,7 +94,7 @@ const pharmacyProfiles = {
   },
   goreway: {
     id: 'goreway',
-    domains: ['gorewaypharmacy.ca'],
+    domain: 'gorewaypharmacy.ca',
     name: 'Goreway Medical Pharmacy',
     logoFile: 'goreway.png',
     address: {
@@ -123,6 +126,12 @@ const pharmacyProfiles = {
 export const DEV_PHARMACY_LOCATION_STORAGE_KEY = 'rofael-dev-pharmacy-location';
 export const pharmacyLocationOptions = Object.values(pharmacyProfiles).map(({ id, name }) => ({ id, name }));
 
+export function getPharmacyServices(domain: string): readonly string[] {
+  return pharmacyServices[domain]
+    ?? pharmacyServices[defaultServicesDomain]
+    ?? [];
+}
+
 function withHours(profile: BasePharmacyProfile): PharmacyProfile {
   const savedHours = pharmacyHours.locations[profile.id];
 
@@ -148,7 +157,7 @@ export function getPharmacyConfig(hostname: string): PharmacyProfile {
   }
 
   const profile = Object.values(pharmacyProfiles)
-    .find((profile) => profile.domains.includes(normalizedHostname))
+    .find((profile) => profile.domain === normalizedHostname)
     ?? pharmacyProfiles.goreway;
 
   return withHours(profile);

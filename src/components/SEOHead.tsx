@@ -2,12 +2,15 @@ import React from 'react';
 import { Helmet } from 'react-helmet-async';
 import { useLocation } from 'react-router-dom';
 
-import { getPharmacyConfig } from '../config/pharmacy';
+import { getPharmacyConfig, getPharmacyServices } from '../config/pharmacy';
+
+const knownPaths = new Set(['/', '/location', '/services', '/forms', '/pickup-form', '/prescription-transfer', '/privacy-policy']);
 
 const SEOHead: React.FC = () => {
   const location = useLocation();
   const pharmacy = getPharmacyConfig(window.location.hostname);
   const siteUrl = window.location.origin;
+  const isKnownPage = knownPaths.has(location.pathname);
 
   const getPageMeta = () => {
     switch (location.pathname) {
@@ -23,8 +26,13 @@ const SEOHead: React.FC = () => {
         };
       case '/services':
         return {
-          title: `Pharmacy Services | ${pharmacy.name}`,
-          description: `Comprehensive pharmacy services including prescription dispensing, medication reviews, diabetes support, and specialized senior care at ${pharmacy.name}.`,
+          title: `Pharmacy Services in Mississauga | ${pharmacy.name}`,
+          description: `Explore prescription dispensing, medication reviews, vaccinations, chronic disease support, compliance packaging, and other pharmacy services at ${pharmacy.name}.`,
+        };
+      case '/forms':
+        return {
+          title: `Patient Forms & Resources | ${pharmacy.name}`,
+          description: `Access medication pickup, prescription transfer, and Ontario Drug Benefit forms from ${pharmacy.name}.`,
         };
       case '/pickup-form':
         return {
@@ -36,21 +44,30 @@ const SEOHead: React.FC = () => {
           title: `Prescription Transfer | ${pharmacy.name}`,
           description: `Request a prescription transfer to ${pharmacy.name}. Provide your contact and previous pharmacy details and our team will follow up.`,
         };
+      case '/privacy-policy':
+        return {
+          title: `Privacy Policy | ${pharmacy.name}`,
+          description: `Read the privacy policy for ${pharmacy.name}, including how website form information is handled and the third-party services used.`,
+        };
       default:
         return {
-          title: `${pharmacy.name} | Your Trusted Community Pharmacy`,
-          description: `Professional pharmacy services in ${pharmacy.address.city}, ${pharmacy.address.province}.`,
+          title: `Page Not Found | ${pharmacy.name}`,
+          description: `The requested page could not be found. Visit ${pharmacy.name} for pharmacy services, location details, and hours in Mississauga.`,
         };
     }
   };
 
   const { title, description } = getPageMeta();
 
+  const services = getPharmacyServices(pharmacy.domain)
+    .filter((service) => service !== 'Other');
+
   const structuredData = {
     "@context": "https://schema.org",
-    "@type": "LocalBusiness",
+    "@type": "Pharmacy",
     "@id": `${siteUrl}/#business`,
     "name": pharmacy.name,
+    "description": `${pharmacy.name} provides comprehensive pharmacy care and prescription services in Mississauga.`,
     "address": {
       "@type": "PostalAddress",
       "streetAddress": pharmacy.address.streetAddress,
@@ -64,10 +81,27 @@ const SEOHead: React.FC = () => {
     "openingHours": pharmacy.structuredHours,
     "priceRange": "$$",
     "image": `${siteUrl}/images/${pharmacy.logoFile}`,
+    "logo": `${siteUrl}/images/${pharmacy.logoFile}`,
+    "hasMap": pharmacy.mapUrl,
+    "areaServed": {
+      "@type": "City",
+      "name": pharmacy.address.city
+    },
     "geo": {
       "@type": "GeoCoordinates",
       "latitude": pharmacy.coordinates.latitude,
       "longitude": pharmacy.coordinates.longitude
+    },
+    "hasOfferCatalog": {
+      "@type": "OfferCatalog",
+      "name": "Pharmacy Services",
+      "itemListElement": services.map((service) => ({
+        "@type": "Offer",
+        "itemOffered": {
+          "@type": "Service",
+          "name": service
+        }
+      }))
     }
   };
 
@@ -76,17 +110,21 @@ const SEOHead: React.FC = () => {
       <title>{title}</title>
       <meta name="description" content={description} />
       <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-      <meta name="robots" content="index, follow" />
+      <meta name="robots" content={isKnownPage ? 'index, follow' : 'noindex, follow'} />
       <meta name="language" content="en-CA" />
+      <meta property="og:site_name" content={pharmacy.name} />
       <meta property="og:title" content={title} />
       <meta property="og:description" content={description} />
       <meta property="og:type" content="website" />
       <meta property="og:url" content={`${siteUrl}${location.pathname}`} />
       <meta property="og:locale" content="en_CA" />
-      <meta name="twitter:card" content="summary_large_image" />
+      <meta property="og:image" content={`${siteUrl}/images/${pharmacy.logoFile}`} />
+      <meta property="og:image:alt" content={`${pharmacy.name} logo`} />
+      <meta name="twitter:card" content="summary" />
       <meta name="twitter:title" content={title} />
       <meta name="twitter:description" content={description} />
-      <link rel="canonical" href={`${siteUrl}${location.pathname}`} />
+      <meta name="twitter:image" content={`${siteUrl}/images/${pharmacy.logoFile}`} />
+      {isKnownPage && <link rel="canonical" href={`${siteUrl}${location.pathname}`} />}
       <script type="application/ld+json">
         {JSON.stringify(structuredData)}
       </script>

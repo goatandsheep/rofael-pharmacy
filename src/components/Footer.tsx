@@ -1,5 +1,6 @@
 import { Heart, MapPin, Phone } from 'lucide-react';
 import React from 'react';
+import { Link } from 'react-router-dom';
 
 import { getPharmacyConfig } from '../config/pharmacy';
 
@@ -64,6 +65,9 @@ const Footer: React.FC = () => {
               <a href="/pickup-form" className="block text-gray-300 hover:text-orange-400 transition-colors duration-200">
                 Medication Pickup Form
               </a>
+              <Link to="/privacy-policy" className="block text-gray-300 hover:text-orange-400 transition-colors duration-200">
+                Privacy Policy
+              </Link>
               <a href={pharmacy.mapUrl} target="_blank" rel="noopener noreferrer" className="block text-gray-300 hover:text-orange-400 transition-colors duration-200">
                 Get Directions
               </a>
