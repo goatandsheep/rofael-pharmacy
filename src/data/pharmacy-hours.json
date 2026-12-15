@@ -35,14 +35,29 @@
       ],
       "specialHours": [
         {
+          "holiday": "Christmas Eve",
+          "date": "Thursday, December 24, 2026",
+          "hours": "9:00 AM – 3:00 PM"
+        },
+        {
           "holiday": "Christmas Day",
           "date": "Friday, December 25, 2026",
           "hours": "Closed"
         },
         {
+          "holiday": "Holiday Hours",
+          "date": "Monday, December 28, 2026",
+          "hours": "9:00 AM – 1:00 PM"
+        },
+        {
+          "holiday": "New Year's Eve",
+          "date": "Thursday, December 31, 2026",
+          "hours": "9:00 AM - 6:00 PM"
+        },
+        {
           "holiday": "New Year's Day",
           "date": "Friday, January 1, 2027",
-          "hours": "11:00 AM - 3:00 PM"
+          "hours": "Closed"
         }
       ]
     },
