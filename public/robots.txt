@@ -2,4 +2,3 @@ User-agent: *
 Allow: /
 
 Sitemap: https://maltonpharmacy.ca/sitemap.xml
-Sitemap: https://gorewaypharmacy.ca/sitemap.xml

@@ -13,14 +13,34 @@
   ],
   "goreway": [
     {
+      "date": "12-24",
+      "holiday": "Christmas Eve",
+      "hours": "9:30 AM – 5:00 PM"
+    },
+    {
       "date": "12-25",
       "holiday": "Christmas Day",
-      "hours": "Closed"
+      "hours": "10:00 AM – 2:00 PM"
+    },
+    {
+      "date": "12-26",
+      "holiday": "Boxing Day",
+      "hours": "10:00 AM – 2:00 PM"
+    },
+    {
+      "date": "12-28",
+      "holiday": "Holiday Hours",
+      "hours": "10:00 AM – 2:00 PM"
+    },
+    {
+      "date": "12-31",
+      "holiday": "New Year's Eve",
+      "hours": "9:30 AM – 5:00 PM"
     },
     {
       "date": "01-01",
       "holiday": "New Year's Day",
-      "hours": "11:00 AM - 3:00 PM"
+      "hours": "10:00 AM - 2:00 PM"
     }
   ]
 }

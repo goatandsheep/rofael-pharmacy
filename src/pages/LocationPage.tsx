@@ -7,20 +7,7 @@ import { getPharmacyConfig } from '../config/pharmacy';
 const LocationPage: React.FC = () => {
   const pharmacy = getPharmacyConfig(window.location.hostname);
   const specialHours = pharmacy.specialHours;
-  const fallbackHolidayHours = [
-    { holiday: 'New Year', date: 'Wednesday, January 1, 2025', hours: '10:00 AM - 3:00 PM' },
-    { holiday: 'Good Friday', date: 'Friday, April 18, 2025', hours: '10:00 AM - 3:00 PM' },
-    { holiday: 'Easter Monday', date: 'Monday, April 21, 2025', hours: '10:00 AM - 3:00 PM' },
-    { holiday: 'Victoria Day', date: 'Monday, May 19, 2025', hours: '10:00 AM - 3:00 PM' },
-    { holiday: 'Canada Day', date: 'Tuesday, July 1, 2025', hours: '10:00 AM - 3:00 PM' },
-    { holiday: 'Civic Holiday', date: 'Monday, August 4, 2025', hours: '10:00 AM - 3:00 PM' },
-    { holiday: 'Labour Day', date: 'Monday, September 1, 2025', hours: '10:00 AM - 3:00 PM' },
-    { holiday: 'National Day for Truth and Reconciliation', date: 'Tuesday, September 30, 2025', hours: '10:00 AM - 3:00 PM' },
-    { holiday: 'Thanksgiving Day', date: 'Monday, October 13, 2025', hours: '10:00 AM - 3:00 PM' },
-    { holiday: 'Remembrance Day', date: 'Tuesday, November 11, 2025', hours: '10:00 AM - 3:00 PM' },
-    { holiday: 'Christmas Day', date: 'Thursday, December 25, 2025', hours: '10:00 AM - 3:00 PM' },
-    { holiday: 'Boxing Day', date: 'Friday, December 26, 2025', hours: '10:00 AM - 3:00 PM' },
-  ];
+
   return (
     <div className="min-h-screen bg-gray-50">
       <PageHero
@@ -147,7 +134,7 @@ const LocationPage: React.FC = () => {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {(pharmacy.hoursSource === 'google' ? specialHours : fallbackHolidayHours).map((holiday, index) => (
+              {specialHours.map((holiday, index) => (
                 <div key={index} className="bg-gray-50 rounded-lg p-6 hover:shadow-md transition-shadow duration-200">
                   <h3 className="font-bold text-gray-900 mb-2">{holiday.holiday}</h3>
                   <p className="text-gray-600 mb-2">{holiday.date}</p>
