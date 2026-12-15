@@ -2,7 +2,7 @@ import { ChevronDown, ExternalLink, MapPin, Menu, Phone, X } from 'lucide-react'
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 
-import { seniorFundingFormUrl } from '../config/forms';
+import { diabetesSuppliesUrl, seniorFundingFormUrl } from '../config/forms';
 import {
   DEV_PHARMACY_LOCATION_STORAGE_KEY,
   getPharmacyConfig,
@@ -196,6 +196,22 @@ const Header: React.FC = () => {
                     <span className="sr-only"> Opens an external website</span>
                   </span>
                 </a>
+                <a
+                  href={diabetesSuppliesUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={() => setIsFormsOpen(false)}
+                  className="block rounded-lg px-3 py-3 text-gray-700 hover:bg-orange-50 hover:text-orange-700"
+                >
+                  <span className="flex items-center gap-2 font-semibold">
+                    Free Syringes & Needles
+                    <ExternalLink aria-hidden="true" className="h-4 w-4" />
+                  </span>
+                  <span className="mt-1 block text-sm text-gray-500">
+                    Diabetes supplies support for seniors
+                    <span className="sr-only"> Opens an external website</span>
+                  </span>
+                </a>
 
                 <div className="mt-2 border-t border-gray-200 pt-2">
                   <Link
@@ -294,6 +310,17 @@ const Header: React.FC = () => {
                   className="flex items-center gap-2 rounded-lg px-3 py-3 font-medium text-gray-700 hover:bg-orange-50 hover:text-orange-700"
                 >
                   Senior Funding Application
+                  <ExternalLink aria-hidden="true" className="h-4 w-4" />
+                  <span className="sr-only">Opens an external website</span>
+                </a>
+                <a
+                  href={diabetesSuppliesUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  onClick={closeMobileMenu}
+                  className="flex items-center gap-2 rounded-lg px-3 py-3 font-medium text-gray-700 hover:bg-orange-50 hover:text-orange-700"
+                >
+                  Free Syringes & Needles
                   <ExternalLink aria-hidden="true" className="h-4 w-4" />
                   <span className="sr-only">Opens an external website</span>
                 </a>

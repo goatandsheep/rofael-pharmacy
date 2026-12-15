@@ -32,7 +32,7 @@ const SEOHead: React.FC = () => {
       case '/forms':
         return {
           title: `Patient Forms & Resources | ${pharmacy.name}`,
-          description: `Access medication pickup, prescription transfer, and Ontario Drug Benefit forms from ${pharmacy.name}.`,
+          description: `Access medication pickup, prescription transfer, Ontario Drug Benefit, and diabetes supplies resources from ${pharmacy.name}.`,
         };
       case '/pickup-form':
         return {
