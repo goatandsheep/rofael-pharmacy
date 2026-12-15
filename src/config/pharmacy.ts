@@ -13,7 +13,6 @@ interface SpecialHours {
 }
 
 type PharmacyId = 'malton' | 'goreway';
-type HoursSource = 'fallback' | 'google';
 
 interface BasePharmacyProfile {
   id: PharmacyId;
@@ -45,11 +44,9 @@ interface BasePharmacyProfile {
 interface PharmacyProfile extends BasePharmacyProfile {
   weeklyHours: readonly RegularHours[];
   specialHours: readonly SpecialHours[];
-  hoursSource: HoursSource;
 }
 
 interface HoursSnapshot {
-  source: HoursSource;
   locations: Record<PharmacyId, {
     placeId: string;
     weeklyHours: RegularHours[];
@@ -139,7 +136,6 @@ function withHours(profile: BasePharmacyProfile): PharmacyProfile {
     ...profile,
     weeklyHours: savedHours.weeklyHours,
     specialHours: savedHours.specialHours,
-    hoursSource: pharmacyHours.source,
   };
 }
 
