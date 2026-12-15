@@ -1,9 +1,9 @@
-import { ExternalLink, HouseArrowLeft, PillBottle, UserGroup } from 'lucide-react';
+import { ExternalLink, HouseArrowLeft, PillBottle, Syringe, UserGroup } from 'lucide-react';
 import React from 'react';
 import { Link } from 'react-router-dom';
 
 import PageHero from '../components/PageHero';
-import { seniorFundingFormUrl } from '../config/forms';
+import { diabetesSuppliesUrl, seniorFundingFormUrl } from '../config/forms';
 import { getPharmacyConfig } from '../config/pharmacy';
 
 const PatientFormsPage: React.FC = () => {
@@ -88,20 +88,37 @@ const PatientFormsPage: React.FC = () => {
                 </p>
               </div>
 
-              <a
-                href={seniorFundingFormUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-8 inline-flex items-center gap-3 rounded-xl bg-red-600 px-6 py-4 text-left text-white transition-all duration-300 hover:-translate-y-1 hover:bg-red-700 hover:shadow-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-red-600"
-              >
-                <UserGroup aria-hidden="true" className="h-10 w-10" />
-                <span>
-                  <span className="block text-xl font-bold">Ontario Drug Benefit</span>
-                  <span className="block text-red-100">Co-Payment Application</span>
-                </span>
-                <ExternalLink aria-hidden="true" className="h-5 w-5" />
-                <span className="sr-only">Opens an external website</span>
-              </a>
+              <div className="mt-8 grid grid-cols-1 gap-4 md:grid-cols-2">
+                <a
+                  href={seniorFundingFormUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-3 rounded-xl bg-red-600 px-6 py-4 text-left text-white transition-all duration-300 hover:-translate-y-1 hover:bg-red-700 hover:shadow-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-red-600"
+                >
+                  <UserGroup aria-hidden="true" className="h-10 w-10 shrink-0" />
+                  <span>
+                    <span className="block text-xl font-bold">Ontario Drug Benefit</span>
+                    <span className="block text-red-100">Co-Payment Application</span>
+                  </span>
+                  <ExternalLink aria-hidden="true" className="h-5 w-5 shrink-0" />
+                  <span className="sr-only">Opens an external website</span>
+                </a>
+
+                <a
+                  href={diabetesSuppliesUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-3 rounded-xl bg-blue-600 px-6 py-4 text-left text-white transition-all duration-300 hover:-translate-y-1 hover:bg-blue-700 hover:shadow-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600"
+                >
+                  <Syringe aria-hidden="true" className="h-10 w-10 shrink-0" />
+                  <span>
+                    <span className="block text-xl font-bold">Free Syringes & Needles</span>
+                    <span className="block text-blue-100">Diabetes supplies support</span>
+                  </span>
+                  <ExternalLink aria-hidden="true" className="h-5 w-5 shrink-0" />
+                  <span className="sr-only">Opens an external website</span>
+                </a>
+              </div>
 
               <div className="mt-8 rounded-lg border border-green-200 bg-white p-6">
                 <p className="font-medium text-green-800">
