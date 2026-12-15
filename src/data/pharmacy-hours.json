@@ -1,4 +1,5 @@
 {
+  "source": "google",
   "locations": {
     "malton": {
       "placeId": "ChIJGbPZIOg7K4gRl6pgMbWK_BY",
@@ -79,14 +80,34 @@
       ],
       "specialHours": [
         {
+          "holiday": "Christmas Eve",
+          "date": "Thursday, December 24, 2026",
+          "hours": "9:30 AM – 5:00 PM"
+        },
+        {
           "holiday": "Christmas Day",
           "date": "Friday, December 25, 2026",
-          "hours": "Closed"
+          "hours": "10:00 AM – 2:00 PM"
+        },
+        {
+          "holiday": "Boxing Day",
+          "date": "Saturday, December 26, 2026",
+          "hours": "10:00 AM – 2:00 PM"
+        },
+        {
+          "holiday": "Holiday Hours",
+          "date": "Monday, December 28, 2026",
+          "hours": "10:00 AM – 2:00 PM"
+        },
+        {
+          "holiday": "New Year's Eve",
+          "date": "Thursday, December 31, 2026",
+          "hours": "9:30 AM – 5:00 PM"
         },
         {
           "holiday": "New Year's Day",
           "date": "Friday, January 1, 2027",
-          "hours": "11:00 AM - 3:00 PM"
+          "hours": "10:00 AM - 2:00 PM"
         }
       ]
     }
