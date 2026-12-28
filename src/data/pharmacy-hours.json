@@ -18,7 +18,7 @@
         },
         {
           "day": "Thursday",
-          "hours": "9:00 AM – 3:00 PM"
+          "hours": "9:00 AM – 6:00 PM"
         },
         {
           "day": "Friday",
@@ -36,26 +36,11 @@
       "specialHours": [
         {
           "holiday": "Special hours",
-          "date": "Thursday, December 24, 2026",
-          "hours": "9:00 AM - 3:00 PM"
-        },
-        {
-          "holiday": "Special hours",
-          "date": "Friday, December 25, 2026",
-          "hours": "Closed"
-        },
-        {
-          "holiday": "Holiday Hours",
-          "date": "Monday, December 28, 2026",
-          "hours": "9:00 AM – 1:00 PM"
-        },
-        {
-          "holiday": "New Year's Eve",
           "date": "Thursday, December 31, 2026",
           "hours": "9:00 AM - 6:00 PM"
         },
         {
-          "holiday": "New Year's Day",
+          "holiday": "Special hours",
           "date": "Friday, January 1, 2027",
           "hours": "Closed"
         },
@@ -67,6 +52,21 @@
         {
           "holiday": "Christmas Day",
           "date": "Saturday, December 25, 2027",
+          "hours": "Closed"
+        },
+        {
+          "holiday": "Holiday Hours",
+          "date": "Tuesday, December 28, 2027",
+          "hours": "9:00 AM – 1:00 PM"
+        },
+        {
+          "holiday": "New Year's Eve",
+          "date": "Friday, December 31, 2027",
+          "hours": "9:00 AM - 6:00 PM"
+        },
+        {
+          "holiday": "New Year's Day",
+          "date": "Saturday, January 1, 2028",
           "hours": "Closed"
         }
       ]
@@ -96,7 +96,7 @@
         },
         {
           "day": "Saturday",
-          "hours": "10:00 AM – 2:00 PM"
+          "hours": "9:00 AM – 3:00 PM"
         },
         {
           "day": "Sunday",
@@ -106,31 +106,11 @@
       "specialHours": [
         {
           "holiday": "Special hours",
-          "date": "Thursday, December 24, 2026",
+          "date": "Thursday, December 31, 2026",
           "hours": "9:30 AM - 5:00 PM"
         },
         {
           "holiday": "Special hours",
-          "date": "Friday, December 25, 2026",
-          "hours": "10:00 AM - 2:00 PM"
-        },
-        {
-          "holiday": "Special hours",
-          "date": "Saturday, December 26, 2026",
-          "hours": "10:00 AM - 2:00 PM"
-        },
-        {
-          "holiday": "Holiday Hours",
-          "date": "Monday, December 28, 2026",
-          "hours": "10:00 AM – 2:00 PM"
-        },
-        {
-          "holiday": "New Year's Eve",
-          "date": "Thursday, December 31, 2026",
-          "hours": "9:30 AM – 5:00 PM"
-        },
-        {
-          "holiday": "New Year's Day",
           "date": "Friday, January 1, 2027",
           "hours": "10:00 AM - 2:00 PM"
         },
@@ -148,6 +128,21 @@
           "holiday": "Boxing Day",
           "date": "Sunday, December 26, 2027",
           "hours": "10:00 AM – 2:00 PM"
+        },
+        {
+          "holiday": "Holiday Hours",
+          "date": "Tuesday, December 28, 2027",
+          "hours": "10:00 AM – 2:00 PM"
+        },
+        {
+          "holiday": "New Year's Eve",
+          "date": "Friday, December 31, 2027",
+          "hours": "9:30 AM – 5:00 PM"
+        },
+        {
+          "holiday": "New Year's Day",
+          "date": "Saturday, January 1, 2028",
+          "hours": "10:00 AM - 2:00 PM"
         }
       ]
     }
